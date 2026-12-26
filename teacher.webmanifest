@@ -1,0 +1,27 @@
+{
+  "name": "Madrasah Governance Teacher",
+  "short_name": "Teacher",
+  "description": "শিক্ষক নম্বর এন্ট্রি অ্যাপ",
+  "lang": "bn",
+  "start_url": "./teacher-app.html",
+  "scope": "./teacher-app.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f7f4",
+  "theme_color": "#1d4e89",
+  "icons": [
+    {
+      "src": "teacher-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "teacher-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./teacher-app.html"
+}

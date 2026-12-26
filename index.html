@@ -1,0 +1,1584 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>কারখানা দারুল ইসলাম আলিম মাদ্রাসা – ম্যানেজমেন্ট</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6b53">
+<meta name="description" content="মাদ্রাসা ও শিক্ষাপ্রতিষ্ঠানের শিক্ষার্থী, হাজিরা, পরীক্ষা, ফি ও প্রশাসনিক ব্যবস্থাপনা।">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+
+<script id="photo-store">
+// ছবি IndexedDB-তে থাকে; localStorage-এ শুধু ছবির নম্বর (idbph:...) থাকে। মেমরির ডেটা আগের মতোই পূর্ণ থাকে।
+(()=>{
+ const cache=new Map(),saved=new Set(),queued=new Set();
+ const PHOTO=/data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/=]{1500,}/g,REF=/idbph:[0-9a-z]+-[0-9a-z]+/g;
+ const mine=k=>k==='school-khata'||String(k).startsWith('school-khata-year-data-');
+ const get=Storage.prototype.getItem,set=Storage.prototype.setItem;
+ const hash=t=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)+'-'+t.length.toString(36)};
+ const db=new Promise((ok,no)=>{const q=indexedDB.open('school-khata-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+ const write=async list=>{const x=await db;await new Promise((ok,no)=>{const t=x.transaction('p','readwrite');for(const [id,u] of list)t.objectStore('p').put(u,id);t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error)});list.forEach(([id,u])=>{cache.set(id,u);saved.add(id);queued.delete(id)})};
+ // IndexedDB-তে লেখা নিশ্চিত হওয়া ছবিই কেবল localStorage থেকে সরানো হয়।
+ const strip=(t,fresh)=>String(t).replace(PHOTO,u=>{const id='idbph:'+hash(u);if(saved.has(id))return id;if(!queued.has(id)){queued.add(id);fresh.push([id,u])}return u});
+ const compact=()=>{for(const k of Object.keys(localStorage).filter(mine)){const raw=get.call(localStorage,k),small=strip(raw,[]);if(small!==raw)set.call(localStorage,k,small)}};
+ const flush=list=>{if(list.length)write(list).then(compact).catch(()=>list.forEach(([id])=>queued.delete(id)))};
+ Storage.prototype.getItem=function(k){const v=get.call(this,k);return v!==null&&this===localStorage&&mine(k)?v.replace(REF,id=>cache.get(id)||id):v};
+ Storage.prototype.setItem=function(k,v){if(this!==localStorage||!mine(k))return set.call(this,k,v);const fresh=[];const small=strip(v,fresh);try{set.call(this,k,small);if(k==='school-khata')window.saveCount=(window.saveCount||0)+1}finally{flush(fresh)}};
+ let timer;window.savedToast=text=>{let t=document.getElementById('saved-toast');if(!t){t=document.createElement('div');t.id='saved-toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=text;t.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2800)};
+ const fill=o=>{if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){const v=o[k];if(typeof v==='string'){if(v.startsWith('idbph:')&&cache.has(v))o[k]=cache.get(v)}else fill(v)}};
+ const ready=db.then(x=>new Promise((ok,no)=>{const q=x.transaction('p').objectStore('p').openCursor();q.onerror=()=>no(q.error);q.onsuccess=()=>{const c=q.result;if(!c)return ok();cache.set(c.key,c.value);saved.add(c.key);c.continue()}}));
+ window.photoStore={
+  ready,
+  put:async text=>{await ready;const fresh=[];for(const u of String(text).match(PHOTO)||[]){const id='idbph:'+hash(u);if(!saved.has(id))fresh.push([id,u])}if(fresh.length)await write(fresh)},
+  start:()=>ready.then(()=>{fill(d);draw();const fresh=[];for(const k of Object.keys(localStorage).filter(mine))strip(get.call(localStorage,k),fresh);if(fresh.length)flush(fresh);else compact()}).catch(()=>{})
+ };
+ navigator.storage?.persist?.().catch(()=>{});
+})();
+</script>
+<style>
+:root{--bg:#f3f7f5;--card:#fff;--ink:#12302a;--line:#b9d3c9;--acc:#0b6b53;--on:#fff;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a17;--card:#152622;--ink:#e4f0eb;--line:#31524a;--acc:#5cc7a6;--on:#06231b;--bad:#ff9a91;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1a17;--card:#152622;--ink:#e4f0eb;--line:#31524a;--acc:#5cc7a6;--on:#06231b;--bad:#ff9a91;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif}
+main{max-width:52rem;margin:auto;padding:1rem}h1{margin:0 0 .5rem;border-bottom:3px double var(--acc);color:var(--acc)}
+nav,.row{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+input,button,textarea{font:inherit;padding:.4rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}button.on{background:var(--acc);color:var(--on)}textarea{width:100%;height:9rem}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--card)}td,th{border:1px solid var(--line);padding:.3rem .5rem;text-align:left;white-space:nowrap}
+td input{width:4.5rem}.bad{color:var(--bad)}
+select{font:inherit;padding:.4rem;background:var(--card);color:var(--ink);border:1px solid var(--line)}.doc{border:3px double var(--acc);background:var(--card);padding:1rem;margin:0 0 1rem;break-inside:avoid}
+@media print{nav,.row,button,h1,#msg{display:none}}
+
+@media(min-width:900px){main{max-width:78rem;padding:1.25rem}#view .wrap{max-width:100%}nav button{min-height:42px}}
+</style></head><body><main>
+<h1>কারখানা দারুল ইসলাম আলিম মাদ্রাসা</h1><div class="row"><input id="inst" placeholder="প্রতিষ্ঠানের নাম"><select id="cls" aria-label="শ্রেণি"></select><span id="active-year-label" style="padding:.4rem .6rem;border:1px solid var(--line);border-radius:4px;background:var(--card)">শিক্ষাবর্ষ: ২০২৬</span><button id="year-management-launch" type="button" data-go="শিক্ষাবর্ষ সংযোজন" style="background:var(--acc);color:var(--on);font-weight:700;border-radius:7px;padding:.5rem .8rem">📅 শিক্ষাবর্ষ ব্যবস্থাপনা</button></div><nav id="nav"></nav><p id="msg" role="status"></p><div id="view"></div>
+</main><script>
+const D=[{"no": "9", "title": "৯ম শ্রেণি", "sub": ["কুরআন", "হাদিস", "ফিকহ", "আরবি ১ম", "আরবি ২য়", "বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "গণিত", "ইসলামের ইতিহাস", "তথ্য ও যোগাযোগ", "কৃষি শিক্ষা"], "rows": []}, {"no": "8", "title": "৮ম শ্রেণি", "sub": ["কুরআন", "আকাইদ", "আরবি ১ম", "আরবি ২য়", "বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "গণিত", "বাংলাদেশ ও বিশ্বপরিচয়", "বিজ্ঞান", "তথ্য ও যোগাযোগ"], "rows": []}, {"no": "7", "title": "৭ম শ্রেণি", "sub": ["কুরআন", "আকাইদ", "আরবি ১ম", "আরবি ২য়", "বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "গণিত", "বাংলাদেশ ও বিশ্বপরিচয়", "বিজ্ঞান", "তথ্য ও যোগাযোগ"], "rows": []}, {"no": "6", "title": "৬ষ্ঠ শ্রেণি", "sub": ["কুরআন", "আকাইদ ও ফিকহ", "আরবি ১ম", "আরবি ২য়", "বাংলা ১ম", "বাংলা ২য়", "ইংরেজি ১ম", "ইংরেজি ২য়", "গণিত", "বাংলাদেশ ও বিশ্বপরিচয়", "বিজ্ঞান", "তথ্য ও যোগাযোগ"], "rows": []}];
+const num=c=>{c=String(c||'').replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x));const w={'ষষ্ঠ':'6','সপ্তম':'7','অষ্টম':'8','নবম':'9','দশম':'10'};return (c.match(/\d+/)||[])[0]||w[Object.keys(w).find(k=>c.includes(k))]};
+const CLS={6:'ষষ্ঠ',7:'সপ্তম',8:'অষ্টম',9:'নবম',10:'দশম'};
+const enD=v=>String(v??'').replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x));
+const canon=c=>{const t=String(c??'').normalize('NFC').trim(),u=enD(t).replace(/\s*শ্রেণি$/,'').replace(/^(\d+)\s*(ম|ষ্ঠ|তম|th)$/,'$1').trim();return CLS[u]||Object.values(CLS).find(n=>n.normalize('NFC')===u)||t};
+const canonKeys=m=>Object.fromEntries(Object.entries(m||{}).map(([k,v])=>{const i=k.lastIndexOf('|');return[i<0?k:canon(k.slice(0,i))+k.slice(i),v]}));
+const subs=c=>D.find(k=>k.no==num(c))?.sub||[];
+const KEY='school-khata';
+const TABS=['শিক্ষার্থী','হাজিরা','নম্বর','ফলাফল','ব্যাকআপ','ফি','শিক্ষক','প্রবেশপত্র'];
+let cls='',L=[],sheet,month=new Date().toLocaleDateString('en-CA').slice(0,7);
+const fix=()=>{d.f??={};d.t??=[];d.inst??=''};
+const head=t=>`<h2>${esc(d.inst)}</h2><h3>${t}</h3>`,info=s=>`<p>নাম: ${esc(s.n)}<br>শ্রেণি: ${esc(s.c||'')} &nbsp; রোল: ${esc(s.r)}</p>`;
+let d={s:[],a:{},m:{}},tab=0,day=new Date().toLocaleDateString('en-CA');
+const $=i=>document.getElementById(i),say=t=>$('msg').textContent=t;
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+try{d=JSON.parse(localStorage.getItem(KEY))||d}catch(e){}
+// শিক্ষাবর্ষভিত্তিক আলাদা ডেটাসেট: পুরোনো ডেটা প্রথমবার ২০২৬-এ স্থানান্তর।
+let activeAcademicYear=localStorage.getItem('school-khata-active-year')||'2026';
+let academicYearIndex=[];
+try{academicYearIndex=JSON.parse(localStorage.getItem('school-khata-year-index')||'[]')}catch(e){academicYearIndex=[]}
+if(!Array.isArray(academicYearIndex))academicYearIndex=[];
+if(!academicYearIndex.length){activeAcademicYear='2026';academicYearIndex=['2026'];const legacy2026=localStorage.getItem('school-khata-year-data-2026');if(legacy2026){try{d=JSON.parse(legacy2026)}catch(e){}}else{localStorage.setItem('school-khata-year-data-2026',JSON.stringify(d));}localStorage.setItem('school-khata-year-index',JSON.stringify(academicYearIndex));localStorage.setItem('school-khata-active-year','2026');}
+else {if(!academicYearIndex.includes(activeAcademicYear))activeAcademicYear=academicYearIndex[0]||'2026';const savedYear=localStorage.getItem('school-khata-year-data-'+activeAcademicYear);if(savedYear){try{d=JSON.parse(savedYear)}catch(e){}}else{localStorage.setItem('school-khata-year-data-'+activeAcademicYear,JSON.stringify(d));}}
+const yearLocked=()=>{try{return !!JSON.parse(localStorage.getItem('school-khata-year-meta-v2')||'{}')?.[activeAcademicYear]?.archived}catch(e){return false}};
+const save=()=>{if(yearLocked())return false;try{const snap=JSON.stringify(d);localStorage.setItem(KEY,snap);localStorage.setItem('school-khata-year-data-'+activeAcademicYear,snap);localStorage.setItem('school-khata-year-index',JSON.stringify(academicYearIndex));localStorage.setItem('school-khata-active-year',activeAcademicYear);offlineStore('snapshot',{key:'main',payload:snap,savedAt:new Date().toISOString()}).catch(()=>{});window.dirtyField=null;return true}catch(e){say('সংরক্ষণ হয়নি। ব্যাকআপ কপি করে রাখুন।');if(typeof notify==='function')notify('❌ সংরক্ষণ হয়নি','সর্বশেষ পরিবর্তন জমা হয়নি। অ্যাপ বন্ধ করার আগে ব্যাকআপ ফাইল তৈরি করুন।')}};
+// দ্বিতীয় স্থানীয় কপি: localStorage-এর পাশাপাশি IndexedDB-তে সর্বশেষ ডেটা রাখা হয়।
+const offlineDB=(()=>new Promise((resolve,reject)=>{const q=indexedDB.open('school-khata-offline-v2',1);q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('snapshot'))q.result.createObjectStore('snapshot',{keyPath:'key'});};q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);}))();
+async function offlineStore(store,value){const db=await offlineDB;return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+
+const point=n=>n>=80?5:n>=70?4:n>=60?3.5:n>=50?3:n>=40?2:n>=33?1:0;
+const grade=g=>isNaN(g)?'—':g>=5?'A+':g>=4?'A':g>=3.5?'A-':g>=3?'B':g>=2?'C':g>=1?'D':'F';
+function result(id){const c=d.s.find(x=>x.id==id)?.c,SUB=subs(c),full=d.full?.[num(c)]||[],m=d.m[id]||{};if(!SUB.some((_,i)=>m[i]!==undefined))return null;const inc=SUB.some((_,i)=>m[i]===undefined);
+const p=SUB.map((_,i)=>point(m[i]*100/(full[i]||100))),g=inc?NaN:p.includes(0)?0:p.reduce((a,b)=>a+b)/p.length;
+return{total:SUB.reduce((t,_,i)=>t+(m[i]||0),0),g,inc}}
+const table=(h,r)=>L.length?`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`:'<p>আগে “শিক্ষার্থী” ট্যাবে নাম যোগ করুন।</p>';
+const who=s=>`<td>${esc(s.r)}</td><td>${esc(s.n)}</td>`;
+function draw(){
+fix();$('inst').value=d.inst;
+const C=[...new Set(d.s.map(s=>s.c||'').filter(Boolean))].sort();if(!C.includes(cls))cls='';if([2,3,9].includes(tab)&&!cls)cls=C[0]||'';const SUB=subs(cls);
+$('cls').innerHTML='<option value="">সব শ্রেণি</option>'+C.map(c=>`<option ${c==cls?'selected':''}>${esc(c)}</option>`).join('');
+L=d.s.filter(s=>!cls||s.c==cls);
+$('nav').innerHTML=TABS.map((t,i)=>`<button data-tab="${i}" class="${i==tab?'on':''}">${t}</button>`).join('');
+const v=$('view');v.innerHTML='';
+if(tab==0)v.innerHTML=`<div class="row"><input id="c" placeholder="শ্রেণি" size="6" value="${esc(cls)}"><input id="r" placeholder="রোল" size="5"><input id="n" placeholder="শিক্ষার্থীর নাম"><button data-add>যোগ করুন</button></div><details><summary>একসাথে অনেক নাম যোগ করুন</summary><textarea id="bulk" placeholder="শ্রেণি,রোল,নাম"></textarea><button data-bulk>তালিকা যোগ করুন</button></details>`+(L.length?table(['রোল','নাম',''],L.map(s=>`<tr>${who(s)}<td><button data-del="${s.id}">মুছুন</button></td></tr>`)):'<p>এখনো কোনো শিক্ষার্থী নেই।</p>');
+if(tab==1){const a=d.a[day]||{};v.innerHTML=`<div class="row"><input type="date" id="day" value="${day}"><span>উপস্থিত: ${L.filter(s=>a[s.id]).length}/${L.length}</span></div>`+table(['রোল','নাম','উপস্থিত'],L.map(s=>`<tr>${who(s)}<td><input type="checkbox" data-att="${s.id}" ${a[s.id]?'checked':''}></td></tr>`))}
+if(tab==2)v.innerHTML=table(['রোল','নাম',...SUB],L.map(s=>`<tr>${who(s)}${SUB.map((x,i)=>`<td><input type="number" min="0" max="${fullOf(d.en,s.c,i)}" aria-label="${x}" data-mark="${s.id}" data-i="${i}" value="${d.m[s.id]?.[i]??''}"></td>`).join('')}</tr>`));
+if(tab==3){const l=L.map(s=>({s,x:result(s.id)})).sort((a,b)=>(b.x?b.x.total:-1)-(a.x?a.x.total:-1));
+const pos=x=>x?1+l.filter(o=>o.x&&o.x.total>x.total).length:'—';
+const S=subs(cls),mk=(id,i)=>d.m[id]?.[i]===undefined?'':Number(d.m[id][i]);
+v.innerHTML=table(['রোল','নাম',...S,'মোট','মার্কশিট','স্থান'],l.map(({s,x})=>`<tr>${who(s)}${S.map((_,i)=>`<td>${mk(s.id,i)}</td>`).join('')}<td><b>${x?x.total:''}</b></td><td>${x?`<button data-sheet="${s.id}">দেখুন</button>`:''}</td><td><b>${pos(x)}</b></td></tr>`));
+const s=L.find(s=>s.id==sheet),x=s&&result(s.id);if(x)v.innerHTML+=`<div class="doc">${head('মার্কশিট')}${info(s)}<table><tr><th>বিষয়</th><th>প্রাপ্ত নম্বর</th></tr>${subs(s.c).map((n,i)=>`<tr><td>${n}</td><td>${mk(s.id,i)}</td></tr>`).join('')}</table><p>মোট নম্বর: ${x.total} &nbsp; স্থান: ${pos(x)}</p></div>`}
+if(tab==5){const f=id=>d.f[id]?.[month];v.innerHTML=`<div class="row"><input type="month" id="month" value="${month}"><span>মোট আদায়: ${L.reduce((t,s)=>t+(Number(f(s.id))||0),0)} টাকা</span></div>`+table(['রোল','নাম','আদায় (টাকা)'],L.map(s=>`<tr>${who(s)}<td><input type="number" min="0" data-fee="${s.id}" value="${Number(f(s.id))||''}"></td></tr>`))}
+if(tab==6)v.innerHTML=`<div class="row"><input id="tn" placeholder="শিক্ষকের নাম"><input id="td" placeholder="পদবি"><input id="tp" placeholder="মোবাইল"><button data-teacher>যোগ করুন</button></div><div class="wrap"><table><tr><th>নাম</th><th>পদবি</th><th>মোবাইল</th><th></th></tr>${d.t.map((t,i)=>`<tr><td>${esc(t.n)}</td><td>${esc(t.d)}</td><td>${esc(t.p)}</td><td><button data-tdel="${i}">মুছুন</button></td></tr>`).join('')}</table></div>`;
+if(tab==7)v.innerHTML=L.length?L.map(s=>`<div class="doc">${head('প্রবেশপত্র')}${info(s)}<p>পরীক্ষা: ____________<br><br>প্রধান শিক্ষকের স্বাক্ষর: ____________</p></div>`).join(''):'<p>আগে শিক্ষার্থী যোগ করুন।</p>';
+if(tab==4)v.innerHTML=`<p>নিচের লেখা কপি করে কোথাও রেখে দিন। ফিরিয়ে আনতে সেটি এখানে পেস্ট করুন।</p><textarea id="bk">${esc(JSON.stringify(d))}</textarea><div class="row"><button data-restore>ফিরিয়ে আনুন</button></div>`}
+let sure;
+document.onclick=e=>{const t=e.target.dataset;say('');
+if(t.tab!==undefined){tab=+t.tab;draw()}
+if('bulk' in t){let k=0,x=0;$('bulk').value.split('\n').forEach(line=>{if(!line.trim())return;let[c,r,...a]=line.split(',').map(v=>v.trim()),n=a.join(' ');c=canon(c);if(!r||!n||d.s.some(s=>enD(s.r)===enD(r)&&(s.c||'')==c)){x++;return}d.s.push({id:Date.now()+k++,c,r,n})});save();draw();say(`${k} জন যোগ হয়েছে, ${x} টি লাইন বাদ পড়েছে।`)}
+if(t.sheet){sheet=t.sheet;draw()}
+if('teacher' in t){const n=$('tn').value.trim();if(!n)return say('শিক্ষকের নাম লিখুন।');d.t.push({n,d:$('td').value.trim(),p:$('tp').value.trim()});if(d.mod?.tinfo?.length&&!d.mod.tinfo.some(x=>x.name===n))d.mod.tinfo.push({idx:'',name:n,post:$('td').value.trim(),mob:$('tp').value.trim()});save();draw()}
+if(t.tdel){if(sure!='t'+t.tdel){sure='t'+t.tdel;e.target.textContent='নিশ্চিত?';return}d.t.splice(+t.tdel,1);sure=null;save();draw()}
+if('add' in t){const c=canon($('c').value),r=$('r').value.trim(),n=$('n').value.trim();if(!r||!n)return say('রোল ও নাম দুটোই লিখুন।');if(d.s.some(s=>enD(s.r)===enD(r)&&(s.c||'')==c))return say('এই শ্রেণিতে রোলটি আগে থেকেই আছে।');d.s.push({id:Date.now(),c,r,n});if(cls)cls=c;save();draw()}
+if(t.del){if(sure!=t.del){sure=t.del;e.target.textContent='নিশ্চিত?';return}d.s=d.s.filter(s=>String(s.id)!==String(t.del));delete d.m[t.del];delete d.f[t.del];Object.values(d.x||{}).forEach(o=>delete o[t.del]);Object.keys(d.a||{}).forEach(date=>{const dayRecord=d.a[date];if(dayRecord&&typeof dayRecord==='object'){delete dayRecord[t.del];if(!Object.keys(dayRecord).length)delete d.a[date]}});save();draw()}
+if('restore' in t){try{const x=JSON.parse($('bk').value);if(!Array.isArray(x.s)||!x.a||!x.m)throw 0;if(x.s.some(s=>s.id===undefined||s.id===null||String(s.id).trim()===''))throw 0;confirmRestore(x).then(async ok=>{if(!ok)return;await photoStore.put(JSON.stringify(x));x.academicYear=activeAcademicYear;d=x;save();draw();notify('✅ তথ্য ফিরিয়ে আনা হয়েছে',counts())}).catch(()=>notify('❌ তথ্য ফিরিয়ে আনা যায়নি','ছবি সংরক্ষণ করা যায়নি। বর্তমান তথ্য অপরিবর্তিত আছে।'))}catch(e){notify('❌ তথ্য ফিরিয়ে আনা যায়নি','লেখাটি সঠিক ব্যাকআপ নয়। পুরোটা পেস্ট করুন।')}}};
+document.onchange=e=>{const el=e.target,t=el.dataset;say('');
+if(el.id=='day'){day=el.value;draw()}
+if(el.id=='inst'){d.inst=el.value;save();draw()}
+if(el.id=='cls'){cls=el.value;draw()}
+if(el.id=='month'){month=el.value;draw()}
+if(t.fee){(d.f[t.fee]??={})[month]=Math.max(0,Number(el.value)||0);save();draw()}
+if(t.att){(d.a[day]??={})[t.att]=el.checked;save();draw()}
+if(t.mark){const m=d.m[t.mark]??={},n=Number(el.value);const max=fullOf(d.en,d.s.find(s=>String(s.id)===t.mark)?.c,t.i);if(el.value===''||n<0||n>max){delete m[t.i];if(el.value!=='')say('নম্বর ০ থেকে '+max+' এর মধ্যে দিন।');el.value=''}else m[t.i]=n;save()}};
+draw();
+</script>
+<script>
+TABS.push('তথ্য','ট্যাবুলেশন','রুটিন ও সিট','রিপোর্ট','কাগজপত্র');
+let pick='',q='',kind='আইডি কার্ড',per=20;
+const base=draw,opt=(a,v)=>a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const grid=(h,r)=>`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.join('')}</table></div>`;
+const inp=(id,label,v)=>`<label>${label}<br><input id="${id}" value="${esc(v||'')}"></label>`;
+const paid=(id,y)=>Object.entries(d.f[id]||{}).reduce((t,[m,n])=>t+(m.startsWith(y)?Number(n)||0:0),0);
+draw=()=>{d.en??='অর্ধবার্ষিক';d.x??={};d.rt??={};d.due??={};base();
+const v=$('view'),s=L.find(s=>s.id==pick)||L[0];if(s)pick=s.id;
+const chooser=()=>`<div class="row"><select id="pick" aria-label="শিক্ষার্থী">${L.map(x=>`<option value="${x.id}" ${x.id==pick?'selected':''}>${esc(x.r)} - ${esc(x.n)}</option>`).join('')}</select></div>`;
+if([2,3,9].includes(tab))v.insertAdjacentHTML('afterbegin',`<div class="row"><select id="exam" aria-label="পরীক্ষা">${opt(examList().map(esc),esc(d.en))}</select></div><h3>${esc(d.en)} পরীক্ষা</h3>`);
+if(tab==8){const l=L.filter(x=>(x.r+' '+x.n+' '+(x.mo||'')).toLowerCase().includes(q.toLowerCase())),e=l.find(x=>x.id==pick)||l[0];if(e)pick=e.id;
+v.innerHTML=`<div class="row"><input id="q" placeholder="নাম, রোল বা মোবাইল খুঁজুন" value="${esc(q)}"></div>`+(e?`<div class="row"><select id="pick">${l.map(x=>`<option value="${x.id}" ${x.id==pick?'selected':''}>${esc(x.r)} - ${esc(x.n)}</option>`).join('')}</select></div><div class="row">${inp('ec','শ্রেণি',e.c)}${inp('er','রোল',e.r)}${inp('en','নাম',e.n)}${inp('ef','পিতা',e.fa)}${inp('em','মাতা',e.ma)}${inp('ep','মোবাইল',e.mo)}${inp('edob','জন্মতারিখ',e.dob||e.ocrDetails?.date_of_birth)}${inp('eaddr','ঠিকানা',e.address||e.ocrDetails?.address)}${inp('egender','লিঙ্গ',e.gender||e.ocrDetails?.gender)}${inp('ereligion','ধর্ম',e.religion||e.ocrDetails?.religion)}</div><button data-edit>সংশোধন সংরক্ষণ করুন</button>`:'<p>কাউকে পাওয়া যায়নি।</p>')}
+const SUB=subs(cls);if(tab==9)v.innerHTML+=head('ট্যাবুলেশন শিট — '+esc(cls||'সব শ্রেণি'))+grid(['রোল','নাম',...SUB,'মোট','স্থান'],[...L].sort((a,b)=>(result(b.id)?.total??-1)-(result(a.id)?.total??-1)).map(x=>{const r=result(x.id);return`<tr>${who(x)}${SUB.map((_,i)=>`<td>${d.m[x.id]?.[i]===undefined?'':Number(d.m[x.id][i])}</td>`).join('')}<td>${r?r.total:''}</td><td>${r?1+L.filter(o=>result(o.id)?.total>r.total).length:''}</td></tr>`}));
+if(tab==10){const seats=[];for(let i=0;i<L.length;i+=per){const g=L.slice(i,i+per);seats.push(`<tr><td>${i/per+1}</td><td>${g.length}</td><td style="white-space:normal">${g.map(x=>esc((cls?'':(x.c||'')+' ')+x.r)).join(', ')}</td></tr>`)}
+v.innerHTML=head('পরীক্ষার রুটিন')+`<div class="row"><textarea id="rt" placeholder="তারিখ, সময়, বিষয় — প্রতি লাইনে একটি">${esc(d.rt[cls]||'')}</textarea></div><div class="doc" style="white-space:pre-wrap">${esc(d.rt[cls]||'')}</div><div class="row"><label>প্রতি কক্ষে আসন <input id="per" type="number" min="1" value="${per}"></label></div><h3>সিট প্ল্যান</h3>`+grid(['কক্ষ','জন','রোল'],seats)}
+if(tab==11){const y=month.slice(0,4),n=Number(month.slice(5)),due=Number(d.due[cls])||0;
+const days=Object.entries(d.a).filter(([k,a])=>k.startsWith(month)&&L.some(x=>a[x.id]));
+v.innerHTML=`<div class="row"><input type="month" id="month" value="${month}">${cls?`<label>মাসিক ফি <input id="due" type="number" min="0" value="${due||''}"></label>`:'<span>বকেয়া দেখতে একটি শ্রেণি বাছুন।</span>'}</div><h3>হাজিরা: ${month}</h3>`+grid(['রোল','নাম','উপস্থিত','হার'],L.map(x=>{const p=days.filter(([,a])=>a[x.id]).length,pc=days.length?Math.round(p*100/days.length):null;return`<tr>${who(x)}<td>${p}/${days.length}</td><td class="${pc!==null&&pc<75?'bad':''}">${pc===null?'-':pc+'%'+(pc<75?' অনিয়মিত':'')}</td></tr>`}))
++`<h3>ফি: ${y}</h3><p>বার্ষিক মোট আদায়: ${L.reduce((t,x)=>t+paid(x.id,y),0)} টাকা</p>`+grid(['রোল','নাম','আদায়','বকেয়া'],L.map(x=>`<tr>${who(x)}<td>${paid(x.id,y)}</td><td>${cls?Math.max(0,due*n-paid(x.id,y)):'-'}</td></tr>`))}
+if(tab==12){if(!s){v.innerHTML='<p>আগে শিক্ষার্থী যোগ করুন।</p>';return}
+const who2=`<b>${esc(s.n)}</b>, পিতা: ${esc(s.fa||'________')}, মাতা: ${esc(s.ma||'________')}, শ্রেণি: ${esc(s.c||'')}, রোল: ${esc(s.r)}`;
+const body={'আইডি কার্ড':`${info(s)}<p>মোবাইল: ${esc(s.mo||'')}</p>`,'রসিদ':`${info(s)}<p>মাস: ${month}<br>আদায়: ${Number(d.f[s.id]?.[month])||0} টাকা</p>`,'প্রশংসাপত্র':`<p>এই মর্মে প্রশংসা করা যাচ্ছে যে, ${who2} এই প্রতিষ্ঠানের শিক্ষার্থী। আমার জানা মতে তার স্বভাব ও চরিত্র ভালো। আমি তার সাফল্য কামনা করি।</p>`,'প্রত্যয়নপত্র':`<p>এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${who2} এই প্রতিষ্ঠানের একজন শিক্ষার্থী।</p>`,'টিসি':`<p>${who2}-কে আবেদনের প্রেক্ষিতে ছাড়পত্র প্রদান করা হলো।<br>ছাড়ার কারণ: ____________<br>পরিশোধিত বেতন, যে মাস পর্যন্ত: ____________</p>`};
+v.innerHTML=chooser()+`<div class="row"><select id="kind">${opt(Object.keys(body),kind)}</select>${kind=='রসিদ'?`<input type="month" id="month" value="${month}">`:''}</div><div class="doc">${head(kind)}${body[kind]}<p>তারিখ: ________<br><br>প্রধানের স্বাক্ষর: ____________</p></div>`}
+if($('view').querySelector('table'))v.insertAdjacentHTML('beforeend','<div class="row"><button data-copy>Excel-এর জন্য কপি করুন</button></div>')};
+document.addEventListener('change',e=>{const i=e.target.id,x=e.target.value;
+if(i=='exam'){d.x[d.en]=d.m;d.en=x;d.m=d.x[x]||{}}
+else if(i=='pick')pick=x;else if(i=='kind')kind=x;else if(i=='q')q=x;
+else if(i=='rt')d.rt[cls]=x;else if(i=='per')per=Math.max(1,parseInt(x)||20);
+else if(i=='due')d.due[cls]=Math.max(0,Number(x)||0);else if(i!='month')return;
+save();draw()});
+document.addEventListener('click',e=>{const t=e.target.dataset;
+if('edit' in t){const s=d.s.find(s=>s.id==pick),g=i=>$(i).value.trim(),c=canon(g('ec')),r=g('er'),n=g('en');
+if(!r||!n)return say('রোল ও নাম দিন।');if(d.s.some(o=>o!=s&&enD(o.r)===enD(r)&&(o.c||'')==c))return say('এই রোল আগে থেকেই আছে।');
+Object.assign(s,{c,r,n,fa:g('ef'),ma:g('em'),mo:g('ep'),dob:g('edob'),address:g('eaddr'),gender:g('egender'),religion:g('ereligion')});s.ocrDetails={...(s.ocrDetails||{}),date_of_birth:s.dob,address:s.address,gender:s.gender,religion:s.religion,father_name:s.fa,mother_name:s.ma,mobile:s.mo};if(cls)cls=c;save();draw();say('সংরক্ষণ হয়েছে।')}
+if('copy' in t){const text=[...$('view').querySelectorAll('tr')].map(tr=>[...tr.cells].map(c=>{const i=c.querySelector('input');const v=i?(i.type=='checkbox'?(i.checked?'উপস্থিত':'অনুপস্থিত'):i.value):c.textContent;return /^[=+\-@]/.test(v)?"'"+v:v}).join('\t')).join('\n');
+const fail=()=>{$('view').insertAdjacentHTML('beforeend',`<textarea>${esc(text)}</textarea>`);say('নিচের লেখাটি কপি করুন।')};
+try{navigator.clipboard.writeText(text).then(()=>say('কপি হয়েছে। Excel-এ পেস্ট করুন।'),fail)}catch(e){fail()}}});
+const base2=draw;let armed='';
+draw=()=>{base2();armed='';if(tab==0&&L.length)$('view').insertAdjacentHTML('beforeend',`<div class="row"><button data-wipe class="bad">${esc(cls||'সব শ্রেণি')}: ${L.length} জনের সবাইকে মুছুন</button></div>`)};
+document.addEventListener('click',e=>{if(!('wipe' in e.target.dataset))return;
+if(armed!==cls+'|'+L.length){armed=cls+'|'+L.length;e.target.textContent='নিশ্চিত? আবার চাপলে '+L.length+' জন মুছে যাবে';return}
+const ids=L.map(s=>s.id);d.s=d.s.filter(s=>!ids.includes(s.id));
+[d.m,d.f,...Object.values(d.x||{})].forEach(o=>ids.forEach(i=>delete o[i]));save();draw();say(ids.length+' জন মুছে ফেলা হয়েছে।')});
+const base3=draw;
+draw=()=>{base3();const n=d.trash?.length||0;if(tab==0||tab==6)$('view').insertAdjacentHTML('afterbegin',`<div class="row"><button data-undo>মোছা তথ্য ফেরান (${n})</button></div>`)};
+const keep=(list,t)=>{const ids=list.map(s=>s.id),pickIds=o=>Object.fromEntries(ids.filter(i=>o?.[i]!==undefined).map(i=>[i,o[i]]));
+const marks={};for(const[k,o]of Object.entries({...d.x,[d.en]:d.m}))marks[k]=pickIds(o);
+(d.trash??=[]).push({s:list,marks,f:pickIds(d.f),t});if(d.trash.length>20)d.trash.shift()};
+// মুছে ফেলার আগেই কপি রাখা
+document.addEventListener('click',e=>{const t=e.target.dataset;
+if(t.del&&sure==t.del)keep(d.s.filter(s=>s.id==t.del),[]);
+if(t.tdel&&sure=='t'+t.tdel)keep([],[d.t[+t.tdel]]);
+if('wipe' in t&&armed===cls+'|'+L.length)keep(L.slice(),[])},true);
+document.addEventListener('click',e=>{if(!('undo' in e.target.dataset))return;const b=d.trash?.pop();if(!b)return say('ফেরানোর মতো কোনো মোছা তথ্য নেই।');
+const back=b.s.filter(s=>!d.s.some(o=>o.r==s.r&&(o.c||'')==(s.c||''))),skip=b.s.filter(s=>!back.includes(s));
+for(const s of back){d.s.push(s);for(const[k,o]of Object.entries(b.marks))if(o[s.id])(k==d.en?d.m:(d.x[k]??={}))[s.id]=o[s.id];if(b.f[s.id])d.f[s.id]=b.f[s.id]}
+d.t.push(...b.t);if(skip.length)d.trash.push({...b,s:skip,t:[]});cls='';save();draw();
+say(skip.length?skip.length+' জনের রোল এখন অন্য নামে আছে, তাই ফেরানো হয়নি।':'তথ্য ফেরানো হয়েছে।')});
+draw();
+</script>
+<script>
+const base4=draw,pic=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s?.ph||'')?`<img src="${s.ph}" alt="ছবি" style="width:44px;height:52px;object-fit:cover;vertical-align:middle;margin-right:.4rem">`:'';
+draw=()=>{base4();const v=$('view'),add=(el,h,p)=>el&&el.insertAdjacentHTML(p||'afterbegin',h);
+if(tab==0){v.querySelectorAll('[data-del]').forEach(b=>add(b.closest('tr').cells[1],pic(d.s.find(s=>s.id==b.dataset.del))));
+add(v,'<div class="row"><label>ছবির ফাইল (photos.json) যোগ করুন<br><input type="file" id="phfile" accept=".json"></label></div>')}
+if(tab==7)v.querySelectorAll('.doc').forEach((el,i)=>add(el,pic(L[i])));
+if(tab==8&&L.some(s=>s.id==pick))add(v,`<div class="row">${pic(d.s.find(s=>s.id==pick))}<label>এই শিক্ষার্থীর ছবি বদলান<br><input type="file" id="phone" accept="image/*"></label></div>`,'beforeend');
+if(tab==12&&kind=='আইডি কার্ড')add(v.querySelector('.doc'),pic(d.s.find(s=>s.id==pick)))};
+document.addEventListener('change',async e=>{const el=e.target,f=el.files?.[0];if(!f)return;
+try{if(el.id=='phfile'){const m=canonKeys(JSON.parse(await f.text()));let k=0;d.s.forEach(s=>{const u=m[(s.c||'')+'|'+s.r];if(pic({ph:u})){s.ph=u;k++}});save();draw();say(k?k+' জনের ছবি যোগ হয়েছে।':'কোনো ছবি মেলেনি। আগে students.txt এর তালিকা যোগ করুন।')}
+if(el.id=='phone'){const i=await createImageBitmap(f),c=document.createElement('canvas');c.width=176;c.height=208;const k=Math.max(176/i.width,208/i.height);c.getContext('2d').drawImage(i,(176-i.width*k)/2,(208-i.height*k)/2,i.width*k,i.height*k);
+d.s.find(s=>s.id==pick).ph=c.toDataURL('image/jpeg',.8);save();draw();say('ছবি বদলানো হয়েছে।')}}
+catch(x){say('ফাইলটি পড়া যায়নি। সঠিক ফাইল বাছুন।')}});
+draw();
+</script>
+<script>
+const base5=draw;
+draw=()=>{base5();if(tab==0)$('view').insertAdjacentHTML('afterbegin','<div class="row"><label>পিতা-মাতার ফাইল (parents.json) যোগ করুন<br><input type="file" id="pafile" accept=".json"></label></div>')};
+document.addEventListener('change',async e=>{const f=e.target.files?.[0];if(e.target.id!='pafile'||!f)return;
+try{const m=canonKeys(JSON.parse(await f.text()));let k=0;d.s.forEach(s=>{const x=m[(s.c||'')+'|'+s.r];if(!x||typeof x.fa!='string'||typeof x.ma!='string')return;s.fa||=x.fa;s.ma||=x.ma;k++});save();draw();say(k?k+' জনের পিতা-মাতার নাম যোগ হয়েছে।':'কোনো রোল মেলেনি। আগে students.txt এর তালিকা যোগ করুন।')}
+catch(x){say('ফাইলটি পড়া যায়নি। parents.json বাছুন।')}});
+draw();
+</script>
+<style>.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem;margin:.8rem 0}.cards>*{padding:.8rem;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:8px;text-align:left;color:var(--ink)}.cards b{display:block;font-size:1.6rem}</style>
+<script>
+TABS.push('ড্যাশবোর্ড','প্রতিষ্ঠান');
+const base6=draw,flags=[['st','উপবৃত্তি'],['rv','রাজস্ব বৃত্তি'],['rp','পুনরাবৃত্তি']];
+const INFO=[['en','নাম (ইংরেজি)'],['eiin','EIIN নম্বর'],['est','প্রতিষ্ঠার সন'],['mpo','এমপিও কোড'],['code','প্রতিষ্ঠান কোড'],['head','প্রধানের নাম'],['phone','মোবাইল'],['addr','ঠিকানা']];
+const logo=()=>/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/.test(d.info.logo||'')?`<img src="${d.info.logo}" alt="লোগো" style="width:64px;height:64px;object-fit:contain">`:'';
+const stat=a=>`ছাত্র ${a.filter(s=>s.g=='M').length} / ছাত্রী ${a.filter(s=>s.g=='F').length}<br>`+flags.map(([k,t])=>`${t} ${a.filter(s=>s[k]).length}`).join('<br>');
+draw=()=>{d.info??={};base6();const v=$('view');
+$('nav').innerHTML=[[13,'🏠'],[0,'👥'],[8,'🪪'],[1,'✅'],[2,'✏️'],[3,'🏆'],[9,'📊'],[10,'🗓️'],[5,'💰'],[11,'📈'],[12,'📄'],[7,'🎫'],[6,'🧑‍🏫'],[14,'🏫'],[4,'💾']].map(([i,c])=>`<button data-tab="${i}" class="${i==tab?'on':''}">${c} ${TABS[i]}</button>`).join('');
+if(tab==13)v.innerHTML='';
+ if(tab==14)v.innerHTML=`<h3>প্রতিষ্ঠানের তথ্য</h3><div class="row"><label>প্রতিষ্ঠানের নাম (বাংলা)<br><input data-instname value="${esc(d.inst||'')}"></label>${INFO.map(([k,t])=>`<label>${t}<br><input data-info="${k}" value="${esc(d.info[k]||'')}"></label>`).join('')}</div><div class="row"><label>লোগো<br><input type="file" id="logo" accept="image/*"></label></div>${logo()}`;
+if(tab==8){const s=d.s.find(s=>s.id==pick);if(s&&L.includes(s))v.insertAdjacentHTML('beforeend',`<div class="row"><select data-gen aria-label="লিঙ্গ"><option value="">লিঙ্গ</option><option value="M" ${s.g=='M'?'selected':''}>ছাত্র</option><option value="F" ${s.g=='F'?'selected':''}>ছাত্রী</option></select>${flags.map(([k,t])=>`<label><input type="checkbox" data-flag="${k}" ${s[k]?'checked':''}> ${t}</label>`).join('')}</div>`)}
+if([3,7,9,12].includes(tab))v.querySelectorAll('.doc').forEach(el=>el.insertAdjacentHTML('afterbegin',logo()+(d.info.eiin?`<div>EIIN: ${esc(d.info.eiin)}</div>`:'')))};
+document.addEventListener('change',async e=>{const el=e.target,t=el.dataset,s=d.s.find(s=>s.id==pick);
+if(t.info){d.info[t.info]=el.value.trim();save()}
+else if('gen' in t){s.g=el.value;save()}
+else if(t.flag){s[t.flag]=el.checked;save()}
+else if(el.id=='logo'&&el.files[0])try{const i=await createImageBitmap(el.files[0]),c=document.createElement('canvas'),k=160/Math.max(i.width,i.height);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);d.info.logo=c.toDataURL('image/png');save();draw()}catch(x){say('লোগোর ছবি পড়া যায়নি।')}});
+tab=13;draw();
+</script>
+<script>
+TABS.push('ভর্তি ফরম');
+const YN=['হ্যাঁ','না'],JOB=['কৃষক','ব্যবসায়ী','চাকরিজীবী','দিনমজুর','প্রবাসী','গৃহিণী','শিক্ষক','অন্যান্য'];
+const par=(p,w)=>[[p,w+'র নাম (ইংরেজি)'],[p+'b',w+'র নাম (বাংলা)'],[p+'nid',w+'র জাতীয় পরিচয়পত্র'],[p+'dob',w+'র জন্ম তারিখ','date'],[p+'mob',w+'র মোবাইল','tel'],[p+'job',w+'র পেশা','list',JOB],[p+'inc',w+'র মাসিক আয়','number']];
+const SEC=[
+['প্রাথমিক',[['year','ভর্তি সাল'],['ses','একাডেমিক সেশন'],['c','শ্রেণি *','list',['ষষ্ঠ','সপ্তম','অষ্টম','নবম','দশম','দাখিল ২০২৭','আলিম ২০২৭']],['grp','বিভাগ','list',['সাধারণ','বিজ্ঞান','মানবিক','ব্যবসায় শিক্ষা','মুজাব্বিদ']],['sec','শাখা'],['r','রোল *'],['ad','আবেদনের তারিখ','date'],['form','ভর্তি ফরম নং']]],
+['ব্যক্তিগত',[['n','নাম (ইংরেজি) *'],['nb','নাম (বাংলা)'],['brn','জন্ম নিবন্ধন নম্বর'],['dob','জন্ম তারিখ','date'],['g','লিঙ্গ','sel',[['M','ছাত্র'],['F','ছাত্রী']]],['rel','ধর্ম','sel',['ইসলাম','হিন্দু','বৌদ্ধ','খ্রিস্টান','অন্যান্য']],['nat','জাতীয়তা'],['mar','বৈবাহিক অবস্থা','sel',['অবিবাহিত','বিবাহিত']],['dis','প্রতিবন্ধিতা'],['bg','রক্তের গ্রুপ','sel',['A+','A-','B+','B-','AB+','AB-','O+','O-']]]],
+['ঠিকানা',[['dist','জেলা'],['upz','উপজেলা / থানা'],['uni','ইউনিয়ন'],['post','ডাকঘর'],['vill','গ্রাম'],['road','পাড়া / রাস্তা'],['house','বাড়ি / হোল্ডিং'],['same','স্থায়ী ও বর্তমান ঠিকানা একই','check'],['cur','বর্তমান ঠিকানা (আলাদা হলে)']]],
+['পিতা-মাতা',[['alive','পিতা-মাতা','sel',['দুজনেই জীবিত','পিতা মৃত','মাতা মৃত','দুজনেই মৃত']],...par('fa','পিতা'),...par('ma','মাতা')]],
+['অভিভাবক ও সহোদর',[['grel','সম্পর্ক','list',['পিতা','মাতা','ভাই','বোন','চাচা','মামা','দাদা']],['gn','অভিভাবকের নাম (ইংরেজি)'],['gb','অভিভাবকের নাম (বাংলা)'],['gnid','জাতীয় পরিচয়পত্র'],['gdob','জন্ম তারিখ','date'],['gjob','পেশা','list',JOB],['ginc','মাসিক আয়','number'],['mo','মোবাইল','tel'],['sib','এই প্রতিষ্ঠানে ভাই/বোন আছে','check'],['sibx','ভাই/বোনের নাম, শ্রেণি, রোল']]],
+['পূর্ববর্তী শিক্ষা',[['psch','প্রতিষ্ঠানের নাম'],['pcls','পূর্ববর্তী শ্রেণি'],['pyr','উত্তীর্ণের বছর','number'],['proll','পরীক্ষার রোল'],['preg','রেজিস্ট্রেশন নম্বর'],['pbd','বোর্ড / মাধ্যম','list',['মাদ্রাসা','ঢাকা','বরিশাল','কারিগরি']],['ptc','টিসি নম্বর']]],
+['পেমেন্ট',[['amt','ভর্তির সময় পরিশোধ (টাকা)','number'],['pay','মাধ্যম','sel',['নগদ','বিকাশ','নগদ (Nagad)','ব্যাংক']],['trx','রশিদ / Transaction নম্বর'],['ben','বিশেষ সুবিধা','sel',['কোনোটি নয়','উপবৃত্তি','বেতন মওকুফ','অর্ধ বেতন']]]],
+['ছবি ও সংযুক্তি',[['ph','শিক্ষার্থীর ছবি','file'],['d_birth','জন্ম নিবন্ধন সনদ','file'],['d_fnid','পিতার পরিচয়পত্র','file'],['d_mnid','মাতার পরিচয়পত্র','file']]],
+['যাচাই প্রতিবেদন',[['v1','জন্ম নিবন্ধনের বাংলা ও ইংরেজি আছে?','sel',YN],['v2','পিতার পরিচয়পত্রের সঙ্গে মিল আছে?','sel',YN],['v3','মাতার পরিচয়পত্রের সঙ্গে মিল আছে?','sel',YN],['v4','বিশেষ অসঙ্গতি আছে?','sel',YN],['note','বিশেষ নোট']]]];
+let f={},sec=0;
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('school-khata',1);o.onupgradeneeded=()=>o.result.createObjectStore('doc');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('doc',mode),q=fn(t.objectStore('doc'));t.oncomplete=()=>{o.result.close();ok(q?.result)};t.onerror=t.onabort=no}});
+const start=s=>{f=s?{...s}:{year:'2027',nat:'বাংলাদেশী',same:true,ad:new Date().toLocaleDateString('en-CA'),c:cls};f.docs={};sec=0;tab=15;draw()};
+const img=u=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u||'')?`<img src="${u}" alt="সংযুক্তি" style="max-width:8rem;max-height:8rem;display:block">`:'';
+const field=([k,t,type,o])=>{const v=f[k]??'';
+if(type=='check')return`<label><input type="checkbox" data-k="${k}" ${v?'checked':''}> ${t}</label>`;
+if(type=='sel')return`<label>${t}<br><select data-k="${k}"><option value="">নির্বাচন করুন</option>${o.map(x=>{const[a,b]=Array.isArray(x)?x:[x,x];return`<option value="${a}" ${a==v?'selected':''}>${b}</option>`}).join('')}</select></label>`;
+if(type=='file')return`<label>${t}<br>${img(k=='ph'?v:f.docs?.[k])}<input type="file" accept="image/*" data-file="${k}"></label>`;
+return`<label>${t}<br><input data-k="${k}" type="${type=='list'?'text':type||'text'}" ${type=='list'?`list="l_${k}"`:''} value="${esc(v)}"></label>${type=='list'?`<datalist id="l_${k}">${o.map(x=>`<option>${x}</option>`).join('')}</datalist>`:''}`};
+const base7=draw;
+draw=()=>{base7();const v=$('view');
+$('nav').insertAdjacentHTML('beforeend',`<button data-new class="${tab==15?'on':''}">➕ নতুন ভর্তি</button>`);
+if(tab==8&&L.some(s=>s.id==pick))v.insertAdjacentHTML('afterbegin','<div class="row"><button data-full>পূর্ণ ভর্তি ফরমে সব তথ্য দেখুন ও সংশোধন করুন</button></div>');
+if(tab!=15)return;
+const all=SEC.flatMap(s=>s[1]).filter(x=>x[2]!='check'&&x[2]!='file'),done=Math.round(all.filter(x=>f[x[0]]).length*100/all.length);
+v.innerHTML=`<h3>${f.id?'শিক্ষার্থীর তথ্য সংশোধন':'নতুন ভর্তি'}</h3><p>ডাটা এন্ট্রি: ${done}%</p><div class="row">${SEC.map((s,i)=>`<button data-sec="${i}" class="${i==sec?'on':''}">${s[0]}</button>`).join('')}</div>${sec==2?'<div class="row"><button data-addr>আগের ভর্তির এলাকা বসান</button></div>':''}<div class="cards">${SEC[sec][1].map(field).join('')}</div><div class="row">${sec<8?`<button data-sec="${sec+1}">পরবর্তী</button>`:''}<button data-savef class="on">${f.id?'তথ্য সংরক্ষণ করুন':'শিক্ষার্থী ভর্তি করুন'}</button><button data-tab="0">বাতিল</button></div>`;
+if(sec==8)v.insertAdjacentHTML('beforeend',`<div class="doc">${head('যাচাই প্রতিবেদন')}${info(f)}${SEC[8][1].map(x=>`<p>${x[1]} ${esc(f[x[0]]||'—')}</p>`).join('')}<p>যাচাইকারীর স্বাক্ষর: ________</p></div>`);
+if(sec==7&&f.id)for(const k of ['d_birth','d_fnid','d_mnid'])if(!(k in f.docs))idb('readonly',o=>o.get(f.id+':'+k)).then(u=>{f.docs[k]=u||'';if(u&&tab==15&&sec==7)draw()}).catch(()=>{})};
+const put=e=>{const k=e.target.dataset?.k;if(!k)return;f[k]=e.target.type=='checkbox'?e.target.checked:e.target.value.trim();
+if(k=='grel'){const p=f.grel=='পিতা'?'fa':f.grel=='মাতা'?'ma':'';if(p){for(const[a,b]of[['gn',p],['gb',p+'b'],['gnid',p+'nid'],['gdob',p+'dob'],['gjob',p+'job'],['ginc',p+'inc'],['mo',p+'mob']])if(f[b])f[a]=f[b];draw()}}};
+document.addEventListener('input',put);
+document.addEventListener('change',async e=>{put(e);const k=e.target.dataset?.file,file=e.target.files?.[0];if(!k||!file)return;
+try{const i=await createImageBitmap(file),c=document.createElement('canvas'),s=Math.min(1,(k=='ph'?300:1000)/Math.max(i.width,i.height));c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);const u=c.toDataURL('image/jpeg',.7);if(k=='ph')f.ph=u;else f.docs[k]=u;draw()}catch(x){say('ছবি পড়া যায়নি। JPG বা PNG দিন।')}});
+document.addEventListener('click',async e=>{const t=e.target.dataset;
+if('new' in t)start();
+if('full' in t)start(d.s.find(s=>s.id==pick));
+if(t.sec!==undefined){sec=+t.sec;draw()}
+if('addr' in t){const p=[...d.s].reverse().find(s=>s.dist);if(!p)return say('আগে কোনো ঠিকানা সংরক্ষণ করা হয়নি।');for(const k of['dist','upz','uni','post'])f[k]=p[k]||'';draw()}
+if('savef' in t){f.c=canon(f.c);if(!f.c||!f.r||!f.n)return say('শ্রেণি, রোল ও ইংরেজি নাম দিতে হবে।');if(d.s.some(o=>o.id!=f.id&&enD(o.r)===enD(f.r)&&(o.c||'')==f.c))return say('এই শ্রেণিতে রোলটি আগে থেকেই আছে।');
+const{docs,...s}=f;s.id||=Date.now();if(s.ben=='উপবৃত্তি')s.st=true;const i=d.s.findIndex(o=>o.id==s.id);if(i<0)d.s.push(s);else d.s[i]=s;save();cls=s.c;pick=s.id;f={docs:{}};tab=0;draw();say('সংরক্ষণ হয়েছে।');
+try{for(const[k,u]of Object.entries(docs))if(u)await idb('readwrite',o=>o.put(u,s.id+':'+k))}catch(x){say('তথ্য রাখা হয়েছে, কিন্তু সংযুক্তি রাখা যায়নি।')}}});
+draw();
+</script>
+<script>
+let dirty=false,saving='';
+const dkey=()=>'draft:'+(f.id||'new'),DOCS=[['d_birth','জন্ম নিবন্ধন'],['d_fnid','পিতার পরিচয়পত্র'],['d_mnid','মাতার পরিচয়পত্র']];
+const keepDraft=()=>idb('readwrite',o=>o.put({...f},dkey())).catch(()=>say('ড্রাফট রাখা যায়নি।'));
+const drop=k=>idb('readwrite',o=>o.delete(k)).catch(()=>{});
+const base8=draw;
+draw=()=>{base8();const v=$('view');
+if(tab==15){v.insertAdjacentHTML('beforeend',`<div class="row"><span>লেখা তথ্য ড্রাফট হিসেবে নিজে থেকে থাকে।</span><button data-cleardraft>ড্রাফট মুছে নতুন করে শুরু</button></div>`);if(dirty)keepDraft()}
+const s=tab==8&&L.find(s=>s.id==pick);if(!s)return;
+v.insertAdjacentHTML('beforeend','<h3>সংযুক্ত কাগজপত্র</h3><div class="cards" id="docs"></div>');
+for(const[k,t]of DOCS)idb('readonly',o=>o.get(s.id+':'+k)).then(u=>{if(tab==8&&pick==s.id)$('docs').insertAdjacentHTML('beforeend',`<div>${t}${u?img(u):'<br>যোগ করা হয়নি'}<input type="file" accept="image/*" data-doc="${k}" aria-label="${t} যোগ করুন"></div>`)}).catch(()=>{})};
+const touched=e=>{if(tab==15&&(e.target.dataset?.k||e.target.dataset?.file)){dirty=true;keepDraft()}};
+document.addEventListener('input',touched);document.addEventListener('change',touched);
+document.addEventListener('change',async e=>{const k=e.target.dataset?.doc,file=e.target.files?.[0],id=pick;if(!k||!file)return;
+try{const i=await createImageBitmap(file),c=document.createElement('canvas'),z=Math.min(1,1000/Math.max(i.width,i.height));c.width=i.width*z;c.height=i.height*z;c.getContext('2d').drawImage(i,0,0,c.width,c.height);await idb('readwrite',o=>o.put(c.toDataURL('image/jpeg',.7),id+':'+k));draw();say('কাগজটি অ্যাপে রাখা হয়েছে।')}catch(x){say('কাগজটি রাখা যায়নি। JPG বা PNG দিন।')}});
+document.addEventListener('click',e=>{const t=e.target.dataset;if('new' in t||'full' in t)dirty=false;if('savef' in t)saving=dkey()},true);
+document.addEventListener('click',async e=>{const t=e.target.dataset;
+if('savef' in t&&tab!=15){dirty=false;drop(saving)}
+if('addr' in t&&tab==15){dirty=true;keepDraft()}
+if('cleardraft' in t){const id=f.id;dirty=false;await drop(dkey());start(id?d.s.find(s=>s.id==id):undefined)}
+if('new' in t||'full' in t){const key=dkey();const x=await idb('readonly',o=>o.get(key)).catch(()=>null);if(x&&tab==15&&!dirty&&dkey()==key){f={...x,docs:x.docs||{}};dirty=true;draw();say('আগের ড্রাফট ফিরিয়ে আনা হয়েছে।')}}});
+navigator.storage?.persist?.().catch(()=>{});
+draw();
+</script>
+<script>
+const base9=draw;
+draw=()=>{base9();if(tab==4)$('view').insertAdjacentHTML('afterbegin',`<h3>সম্পূর্ণ অফলাইন ব্যাকআপ</h3><div class="row"><button type="button" data-offexport>⬇️ ব্যাকআপ ফাইল তৈরি</button><label>ব্যাকআপ ফাইল থেকে ফিরিয়ে আনুন<br><input type="file" id="offimport" accept=".json,application/json"></label></div><p>ব্যাকআপে শিক্ষার্থী, শিক্ষক-কর্মচারী, হাজিরা, নম্বর, ফি, হিসাব, সেটিংস এবং সংযুক্ত কাগজপত্র অন্তর্ভুক্ত থাকবে। রিস্টোর করলে বর্তমান তথ্য প্রতিস্থাপিত হবে।</p><h3>লেখা আকারে ব্যাকআপ</h3>`)};
+const counts=()=>`শিক্ষার্থী: ${d.s.length} জন, শিক্ষক-কর্মচারী: ${d.mod?.tinfo?.length||d.t?.length||0} জন`;
+const askYes=text=>new Promise(ok=>{$('ask')?.remove();const n=document.createElement('dialog');n.id='ask';n.style.cssText='max-width:22rem;width:calc(100% - 2rem);border:3px solid var(--acc);border-radius:14px;background:var(--card);color:inherit;text-align:center;padding:1rem';const p=document.createElement('p'),done=v=>{n.close();n.remove();ok(v)};p.textContent=text;p.style.whiteSpace='pre-line';n.append(p);for(const [label,key,v] of [['হ্যাঁ','yes',true],['না','no',false]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.dataset[key]='';b.style.cssText='margin:.3rem;min-width:6rem;min-height:44px';b.onclick=e=>{e.stopPropagation();done(v)};n.append(b)}n.oncancel=e=>{e.preventDefault();done(false)};document.body.append(n);n.showModal()});
+function notify(title,text){$('note')?.remove();const n=document.createElement('dialog');n.id='note';n.style.cssText='max-width:22rem;width:calc(100% - 2rem);border:3px solid var(--acc);border-radius:14px;background:var(--card);color:inherit;text-align:center;padding:1rem';const h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('button');h.textContent=title;p.textContent=text;p.style.whiteSpace='pre-line';b.textContent='ঠিক আছে';b.onclick=e=>{e.stopPropagation();n.remove()};n.append(h,p,b);document.body.append(n);n.showModal()}
+async function exportOffline(){
+ try{say('ব্যাকআপ প্রস্তুত হচ্ছে…');const docs={};for(const st of d.s){for(const [k] of DOCS){const u=await idb('readonly',o=>o.get(st.id+':'+k));if(u)docs[st.id+':'+k]=u;}}
+ const pack={format:'school-khata-offline-backup',version:1,academicYear:activeAcademicYear,createdAt:new Date().toISOString(),data:d,documents:docs};const blob=new Blob([JSON.stringify(pack)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='school-khata-backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);say('');notify('✅ ব্যাকআপ তৈরি হয়েছে',`ডাউনলোড ফোল্ডারে JSON ফাইলটি রাখুন।
+${counts()}
+সংযুক্ত কাগজপত্র: ${Object.keys(docs).length}টি`)
+ }catch(e){say('');notify('❌ ব্যাকআপ হয়নি','ডেটা পড়া বা ফাইল তৈরি করা যায়নি। আবার চেষ্টা করুন।')}}
+const confirmRestore=(x,year)=>{const bn=v=>String(v).replace(/\d/g,n=>'০১২৩৪৫৬৭৮৯'[n]),from=String(year||x.academicYear||'');
+ const warn=!from?'⚠️ এই ফাইলে শিক্ষাবর্ষ লেখা নেই। ফাইলটি কোন বছরের তা নিশ্চিত হয়ে নিন।':from!==String(activeAcademicYear)?`⚠️ সাবধান! ফাইলটি ${bn(from)} শিক্ষাবর্ষের, কিন্তু এখন খোলা আছে ${bn(activeAcademicYear)}।`:'';
+ return askYes(`${warn?warn+'\n\n':''}${bn(activeAcademicYear)} শিক্ষাবর্ষের বর্তমান তথ্য (শিক্ষার্থী ${bn(d.s.length)} জন) মুছে ফাইলের তথ্য (শিক্ষার্থী ${bn(x.s.length)} জন) বসবে। চালিয়ে যাবেন?`)};
+async function importOffline(file){
+ try{say('ব্যাকআপ যাচাই হচ্ছে…');const pack=JSON.parse(await file.text()),x=pack.data||pack;if(!Array.isArray(x.s)||!x.a||!x.m||!Array.isArray(x.s))throw 0;if(pack.format&&pack.format!=='school-khata-offline-backup')throw 0;
+ const old=d;const docs=pack.documents||{};for(const st of x.s){if(st.id===undefined||st.id===null||String(st.id).trim()==='')throw 0;/* Keep numeric and text IDs unchanged. */}if(!x.en)x.en='অর্ধবার্ষিক';
+  say('');if(!await confirmRestore(x,pack.academicYear))return;
+  await photoStore.put(JSON.stringify(x));x.academicYear=activeAcademicYear;
+ await idb('readwrite',o=>{const kept=new Set();for(const y of academicYearIndex){if(y===activeAcademicYear)continue;try{for(const st of JSON.parse(localStorage.getItem('school-khata-year-data-'+y)).s||[])kept.add(String(st.id))}catch(e){}}for(const st of old.s||[])if(!kept.has(String(st.id)))for(const [k] of DOCS)o.delete(st.id+':'+k);for(const [k,u] of Object.entries(docs))if(typeof u==='string'&&k.includes(':'))o.put(u,k)});
+ d=x;fix();save();cls='';draw();say('');notify('✅ তথ্য ফিরিয়ে আনা হয়েছে',`ফাইল: ${file.name}
+${counts()}
+আগের ডেটা প্রতিস্থাপিত হয়েছে।`)
+ }catch(e){say('');notify('❌ রিস্টোর করা যায়নি','ফাইলটি এই সফটওয়্যারের সঠিক ব্যাকআপ নয় বা নষ্ট। বর্তমান তথ্য অপরিবর্তিত রাখা হয়েছে।')}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-offexport]'))exportOffline().catch(()=>say('ব্যাকআপ তৈরি করা যায়নি।'))});
+document.addEventListener('change',e=>{if(e.target.id==='offimport'&&e.target.files?.[0]){const file=e.target.files[0];e.target.value='';importOffline(file)}});
+draw();
+</script>
+<script>
+(()=>{
+const first=TABS.length;
+TABS.push('শিক্ষক হাজিরা','আয়-ব্যয়','লাইব্রেরি','কমিটি','নোটিশ');
+const ICON=['🧑‍🏫','🧾','📚','🤝','📢'];
+const F={
+acc:[['date','তারিখ','date'],['type','ধরন',['আয়','ব্যয়']],['text','বিবরণ'],['amt','টাকা','number']],
+lib:[['book','বইয়ের নাম'],['who','কে নিয়েছে'],['date','দেওয়ার তারিখ','date'],['st','অবস্থা',['বাইরে আছে','ফেরত এসেছে']]],
+com:[['name','নাম'],['post','পদ'],['mob','মোবাইল','tel']],
+note:[['date','তারিখ','date'],['title','শিরোনাম'],['body','বিস্তারিত']]};
+const KEYS=[null,'acc','lib','com','note'];
+let armed='';
+const form=k=>'<div class="row">'+F[k].map(([n,t,y])=>Array.isArray(y)?`<label>${t}<br><select id="md_${n}">${y.map(o=>`<option>${o}</option>`).join('')}</select></label>`:`<label>${t}<br><input id="md_${n}" type="${y||'text'}" ${y=='date'?`value="${day}"`:''}></label>`).join('')+`<button data-madd="${k}">যোগ করুন</button></div>`;
+const list=k=>{const a=d.mod[k]||[];return a.length?`<div class="wrap"><table><tr>${F[k].map(f=>`<th>${f[1]}</th>`).join('')}<th></th></tr>${a.map((r,i)=>`<tr>${F[k].map(([n])=>`<td>${esc(r[n]??'')}</td>`).join('')}<td>${k=='lib'&&r.st=='বাইরে আছে'?`<button data-mret="${i}">ফেরত নিন</button> `:''}<button data-mdel="${k}:${i}">মুছুন</button></td></tr>`).join('')}</table></div>`:'<p>এখনো কিছু যোগ করা হয়নি।</p>'};
+const tid=t=>t.n+'|'+(t.p||'');
+const prev=draw;
+draw=()=>{d.mod??={};armed='';prev();
+$('nav').insertAdjacentHTML('beforeend',ICON.map((c,j)=>`<button data-tab="${first+j}" class="${tab==first+j?'on':''}">${c} ${TABS[first+j]}</button>`).join(''));
+const j=tab-first;if(j<0||j>=ICON.length)return;const v=$('view');
+if(j==0){const a=(d.mod.tatt||{})[day]||{};v.innerHTML=`<div class="row"><input type="date" id="day" value="${day}"><span>উপস্থিত: ${d.t.filter(t=>a[tid(t)]).length}/${d.t.length}</span></div>`+(d.t.length?`<div class="wrap"><table><tr><th>নাম</th><th>পদবি</th><th>উপস্থিত</th></tr>${d.t.map((t,i)=>`<tr><td>${esc(t.n)}</td><td>${esc(t.d)}</td><td><input type="checkbox" data-tatt="${i}" ${a[tid(t)]?'checked':''}></td></tr>`).join('')}</table></div>`:'<p>আগে “শিক্ষক” ট্যাবে নাম যোগ করুন।</p>');return}
+const k=KEYS[j],a=d.mod[k]||[];
+let extra='';
+if(k=='acc'){const sum=t=>a.filter(r=>r.type==t).reduce((s,r)=>s+(Number(r.amt)||0),0);extra=`<p>আয় ${sum('আয়')} টাকা, ব্যয় ${sum('ব্যয়')} টাকা, অবশিষ্ট ${sum('আয়')-sum('ব্যয়')} টাকা</p>`}
+if(k=='note')extra=a.map(r=>`<div class="doc">${head('নোটিশ')}<p>তারিখ: ${esc(r.date)}</p><h3>${esc(r.title)}</h3><p style="white-space:pre-wrap">${esc(r.body)}</p><p>প্রধান শিক্ষকের স্বাক্ষর: ____________</p></div>`).join('');
+v.innerHTML=form(k)+list(k)+extra};
+document.addEventListener('click',e=>{const t=e.target.dataset;
+if(t.madd){const k=t.madd,r={};F[k].forEach(([n])=>r[n]=$('md_'+n).value.trim());
+const need={acc:['text','amt'],lib:['book','who'],com:['name'],note:['title']}[k];
+if(need.some(n=>!r[n]))return say('প্রয়োজনীয় ঘরগুলো পূরণ করুন।');
+(d.mod[k]??=[]).push(r);save();draw()}
+if(t.mret){d.mod.lib[+t.mret].st='ফেরত এসেছে';save();draw()}
+if(t.mdel){if(armed!=t.mdel){armed=t.mdel;e.target.textContent='নিশ্চিত?';return}const[k,i]=t.mdel.split(':');d.mod[k].splice(+i,1);save();draw()}});
+document.addEventListener('change',e=>{const i=e.target.dataset.tatt;if(i===undefined)return;((d.mod.tatt??={})[day]??={})[tid(d.t[+i])]=e.target.checked;save();draw()});
+draw();
+})();
+</script>
+<script>
+(()=>{
+const tab0=TABS.length;TABS.push('শিক্ষক তথ্য');
+const F=[['idx','ইনডেক্স'],['name','নাম'],['post','পদবী'],['g','লিঙ্গ (পুরুষ/মহিলা)'],['mob','মোবাইল'],['dob','জন্ম তারিখ'],['qual','শিক্ষাগত যোগ্যতা'],['join','যোগদান (বর্তমান)'],['mpo','১ম এমপিও (বর্তমান)'],['pjoin','যোগদান (পূর্ববর্তী)'],['pmpo','১ম এমপিও (পূর্ববর্তী)'],['acc','একাউন্ট নং'],['basic','মূল বেতন'],['house','বাড়ি ভাড়া'],['med','চিকিৎসা ভাতা'],['total','মোট'],['inc','প্রণোদনা'],['wel','কল্যাণ ট্রাস্ট'],['ret','অবসর ভাতা'],['net','সর্বমোট প্রাপ্য'],['note','মন্তব্য']];
+let sel=0,armed=false;
+const prev=draw;
+draw=()=>{d.mod??={};armed=false;prev();
+$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${tab0}" class="${tab==tab0?'on':''}">🗂️ ${TABS[tab0]}</button>`);
+if(tab!=tab0)return;const a=d.mod.tinfo||[],r=a[sel]||{};
+$('view').innerHTML=`<div class="row"><label>শিক্ষক ফাইল (teachers.json) যোগ করুন<br><input type="file" id="tfile" accept=".json"></label><label><input type="checkbox" id="tover"> একই শিক্ষকের তথ্য ফাইল থেকে হালনাগাদ করুন</label></div><div class="row"><select id="tsel" aria-label="শিক্ষক">${a.map((x,i)=>`<option value="${i}" ${i==sel?'selected':''}>${i+1}. ${esc(x.name)}</option>`).join('')}<option value="${a.length}" ${sel==a.length?'selected':''}>➕ নতুন শিক্ষক</option></select><span>মোট ${a.length} জন</span></div><div class="doc">${head('শিক্ষক/কর্মচারীর তথ্য')}${r.photo?`<img src="${esc(r.photo)}" alt="শিক্ষকের ছবি" style="width:110px;height:135px;object-fit:cover">`:''}${a[sel]?`<div class="row"><label>ছবি যোগ/বদল করুন<br><input type="file" id="tphoto" accept="image/*"></label>${r.photo?'<button data-tpdel>ছবি সরান</button>':''}</div>`:'<p>ছবি যোগ করতে আগে সংরক্ষণ করুন।</p>'}${F.map(([k,t])=>`<p><b>${t}</b><br><input style="width:100%" data-tf="${k}" value="${esc(r[k]||'')}"></p>`).join('')}</div><div class="row"><button data-tsave>সংরক্ষণ করুন</button>${a[sel]?'<button data-trm>এই শিক্ষকের তথ্য মুছুন</button>':''}</div>`};
+const link=x=>{if(!d.t.some(t=>t.n==x.name))d.t.push({n:x.name,d:x.post||'',p:x.mob||''})};
+const rename=(old,x)=>{const t=d.t.find(t=>t.n==old.name);if(!t)return link(x);const from=t.n+'|'+(t.p||'');t.n=x.name;t.d=x.post||'';t.p=x.mob||t.p||'';const to=t.n+'|'+(t.p||'');if(from!=to)Object.values(d.mod.tatt||{}).forEach(m=>{if(from in m){m[to]=m[from];delete m[from]}})};
+document.addEventListener('click',e=>{const q=e.target.dataset,a=d.mod?.tinfo||[];
+if('tsave' in q){const r={...a[sel]};document.querySelectorAll('[data-tf]').forEach(i=>r[i.dataset.tf]=i.value.trim());if(!r.name)return say('নাম লিখুন।');a[sel]?rename(a[sel],r):link(r);(d.mod.tinfo??=[])[sel]=r;save();draw();say('সংরক্ষণ হয়েছে।')}
+if('tpdel' in q){delete a[sel].photo;save();draw()}
+if('trm' in q){if(!armed){armed=true;e.target.textContent='নিশ্চিত?';return}a.splice(sel,1);sel=0;save();draw()}});
+document.addEventListener('change',async e=>{if(e.target.id!='tphoto'||!e.target.files[0])return;
+try{const img=await createImageBitmap(e.target.files[0]),c=document.createElement('canvas');c.width=220;c.height=270;const s=Math.max(220/img.width,270/img.height);c.getContext('2d').drawImage(img,(220-img.width*s)/2,(270-img.height*s)/2,img.width*s,img.height*s);d.mod.tinfo[sel].photo=c.toDataURL('image/jpeg',.75);save();draw()}catch(err){say('ছবিটি যোগ করা গেল না।')}});
+document.addEventListener('change',async e=>{if(e.target.id=='tsel'){sel=+e.target.value;draw();return}
+const f=e.target.files?.[0];if(e.target.id!='tfile'||!f)return;
+try{const list=JSON.parse(await f.text()).teachers;const a=d.mod.tinfo??=[];let k=0;const over=$('tover').checked;list.forEach(x=>{const i=a.findIndex(y=>x.idx?String(y.idx||'').replace(/\D/g,'')==String(x.idx).replace(/\D/g,''):y.name==x.name);if(i<0){a.push(x);link(x);k++}else if(over){const n={...a[i],...Object.fromEntries(Object.entries(x).filter(([,v])=>v!==''))};rename(a[i],n);a[i]=n;k++}});save();draw();say(k+' জনের তথ্য যোগ হয়েছে।')}catch(err){say('ফাইলটি সঠিক নয়।')}});
+if(!(d.mod??={}).memo2){const a=d.mod.tinfo??=[];[].forEach(x=>{const i=a.findIndex(y=>x.idx?String(y.idx||'').replace(/\D/g,'')==String(x.idx).replace(/\D/g,''):y.name==x.name);if(i<0){a.push(x);link(x)}else{const n={...a[i],...Object.fromEntries(Object.entries(x).filter(([,v])=>v!==''))};rename(a[i],n);a[i]=n}});d.mod.memo2=true;save()}
+if(!d.mod.memo3){const P={};(d.mod.tinfo||[]).forEach((x,i,a)=>{const k=String(x.idx||'').replace(/\D/g,'');if(P[k]&&x.idx!=P[k]){const n={...x,idx:P[k]};rename(x,n);a[i]=n}});d.mod.memo3=true;save()}
+if(!d.mod.memo4){const P={};(d.mod.tinfo||[]).forEach((x,i,a)=>{const k=String(Number(String(x.idx||'').replace(/\D/g,'')));if(P[k]&&x.idx!=P[k]){const n={...x,idx:P[k]};rename(x,n);a[i]=n}});d.mod.memo4=true;save()}
+if(!d.mod.memo6){const P={};(d.mod.tinfo||[]).forEach((x,i,a)=>{if(P[x.idx]&&x.mob!=P[x.idx]){const n={...x,mob:P[x.idx]};rename(x,n);a[i]=n}});d.mod.memo6=true;save()}
+if(!d.mod.memo7){const P={};(d.mod.tinfo||[]).forEach((x,i,a)=>{if(P[x.idx]){const n={...x,...P[x.idx]};rename(x,n);a[i]=n}});d.mod.memo7=true;save()}
+draw();
+})();
+</script>
+<script>
+(()=>{
+d.mod??={};d.info??={};
+if(d.mod.instSet)return;
+d.inst||='কারখানা দারুল ইসলাম আলিম মাদ্রাসা';
+const V={eiin:'102048',code:'17102',mpo:'6601012201',est:'1954',addr:'ডাকঘর: কারখানা, উপজেলা: বাউফল, জেলা: পটুয়াখালী'};
+for(const k in V)d.info[k]||=V[k];
+d.mod.instSet=true;save();draw();
+})();
+</script>
+<script>
+(()=>{
+const id=n=>String(TABS.indexOf(n));
+const O=['13','14',id('কমিটি'),id('নোটিশ'),id('শিক্ষক তথ্য'),'6',id('শিক্ষক হাজিরা'),'new','0','8','1'];
+const prev=draw;
+draw=()=>{prev();
+const nav=$('nav'),all=[...nav.querySelectorAll('button')];
+const rank=b=>{const i=O.indexOf('new' in b.dataset?'new':b.dataset.tab);return i<0?O.length:i};
+all.sort((a,b)=>rank(a)-rank(b)).forEach(b=>nav.append(b))};
+draw();
+})();
+</script>
+<style>
+.idcards{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}
+.idc{display:inline-flex;flex-direction:column;vertical-align:top;width:270px;height:430px;margin:0;background:#fff;color:#12261f;border:2px solid #0b6b50;border-radius:14px;overflow:hidden;text-align:center;font-size:.85rem;break-inside:avoid;box-shadow:0 2px 8px #0003;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.idc .top{background:linear-gradient(135deg,#0b6b50,#063d2e);color:#fff;padding:10px 6px 8px;border-bottom:4px solid #e0b030}
+.idc .inm{white-space:nowrap;overflow:hidden;font-weight:700;font-size:17px;line-height:1.5}
+.idc .top small{display:block;opacity:.9;font-size:.72rem}
+.idc .kind{display:inline-block;margin-top:6px;padding:1px 14px;border-radius:99px;background:#e0b030;color:#12261f;font-weight:700;font-size:.78rem}
+.idc img{width:96px;height:116px;object-fit:cover;margin:10px auto 6px;border:3px solid #e0b030;border-radius:10px;background:#e8f0ed}
+.idc .nm{font-weight:700;font-size:1.05rem;color:#0b6b50;padding:0 6px}
+.idc .pos{display:inline-block;background:#e6f2ed;border-radius:99px;padding:1px 12px;margin:3px 6px}
+.idc .sig{margin:auto 14px 8px auto;border-top:1px solid #12261f;padding-top:2px;font-size:.75rem}
+.idc .bot{background:#0b6b50;color:#fff;font-size:.72rem;padding:4px}
+#view .sal{font-size:.75rem}
+@media print{
+  @page{size:A4 portrait;margin:8mm}
+  html,body{width:194mm!important;margin:0!important;padding:0!important;background:#fff!important;color:#000!important}
+  main{width:194mm!important;max-width:none!important;margin:0!important;padding:0!important}
+  #view{width:194mm!important;margin:0!important;padding:0!important}
+  #view .idcards{display:grid!important;grid-template-columns:repeat(3,54mm)!important;grid-auto-rows:86mm!important;gap:3mm!important;align-content:start!important;justify-content:start!important}
+  #view .idc{width:54mm!important;height:86mm!important;margin:0!important;border:0.35mm solid #0b6b50!important;border-radius:2mm!important;box-shadow:none!important;font-size:7pt!important;break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .idc .top{padding:2mm 1mm 1.5mm!important;border-bottom:1mm solid #e0b030!important}
+  #view .idc .inm{font-size:9pt!important;line-height:1.35!important}
+  #view .idc .top small{font-size:5.5pt!important;line-height:1.3!important}
+  #view .idc .kind{font-size:6.5pt!important;margin-top:1mm!important;padding:.3mm 2mm!important}
+  #view .idc img{width:20mm!important;height:25mm!important;margin:2mm auto 1mm!important;border:0.7mm solid #e0b030!important;border-radius:1.5mm!important}
+  #view .idc .nm{font-size:8pt!important;padding:0 1mm!important;line-height:1.3!important}
+  #view .idc .pos{padding:.3mm 1.5mm!important;margin:1mm!important}
+  #view .idc .sig{margin:auto 2mm 1.5mm auto!important;padding-top:.5mm!important;font-size:6pt!important}
+  #view .idc .bot{font-size:5.5pt!important;padding:1mm!important}
+  nav,.row,button,h1,#msg{display:none!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+
+</style>
+<script>
+(()=>{
+const T0=TABS.length;TABS.push('বেতন শিট','ছুটি','পরিচয়পত্র','বৃত্তি','শৃঙ্খলা');
+const ICON=['💵','🏖️','🆔','🎓','📋'];
+let who='t',armed='';
+const avatar=f=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 116"><rect width="96" height="116" fill="#e8f0ed"/>'+(f?'<path fill="#8aa79c" d="M48 14C27 14 22 33 22 50c0 18-6 30-14 42v24h80V92C80 80 74 68 74 50 74 33 69 14 48 14z"/><ellipse cx="48" cy="48" rx="16" ry="20" fill="#e8f0ed"/>':'<circle cx="48" cy="44" r="22" fill="#8aa79c"/><path fill="#8aa79c" d="M8 116c0-30 18-44 40-44s40 14 40 44z"/>')+'</svg>');
+const staff=()=>(d.mod.tinfo?.length?d.mod.tinfo:d.t.map(t=>({name:t.n,post:t.d,mob:t.p})));
+const stu=()=>d.s.map(s=>`${s.n} (${s.c||''}, রোল ${s.r})`);
+const PAY=[['basic','মূল বেতন'],['house','বাড়ি ভাড়া'],['med','চিকিৎসা'],['total','মোট'],['inc','প্রণোদনা'],['wel','কল্যাণ'],['ret','অবসর'],['net','সর্বমোট প্রাপ্য']];
+const F={leave:[['who','শিক্ষক/কর্মচারী',()=>staff().map(x=>x.name)],['type','ছুটির ধরন',()=>['নৈমিত্তিক','চিকিৎসা','অন্যান্য']],['from','শুরু','date'],['to','শেষ','date'],['why','কারণ']],
+sch:[['who','শিক্ষার্থী',stu],['type','ধরন',()=>['উপবৃত্তি','রাজস্ব বৃত্তি','অন্যান্য']],['amt','টাকা','number'],['year','সাল','number']],
+disc:[['date','তারিখ','date'],['who','শিক্ষার্থী',stu],['what','ঘটনা'],['act','ব্যবস্থা'],['told','অভিভাবককে জানানো',()=>['না','হ্যাঁ']]]};
+const table=(h,rows,c='')=>`<div class="wrap"><table class="${c}"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.join('')}</table></div>`;
+const print='<div class="row"><button data-xprint>প্রিন্ট করুন</button></div>';
+const days=r=>Math.max(0,Math.round((new Date(r.to)-new Date(r.from))/864e5)+1)||0;
+const form=k=>'<div class="row">'+F[k].map(([n,t,y])=>`<label>${t}<br>`+(typeof y=='function'?`<select id="x_${n}">${y().map(o=>`<option>${esc(o)}</option>`).join('')}</select>`:`<input id="x_${n}" type="${y||'text'}">`)+'</label>').join('')+`<button data-xadd="${k}">যোগ করুন</button></div>`;
+const list=k=>table([...F[k].map(f=>f[1]),...(k=='leave'?['দিন']:[]),''],(d.mod[k]||[]).map((r,i)=>`<tr>${F[k].map(([n])=>`<td>${esc(r[n]||'')}</td>`).join('')}${k=='leave'?`<td>${days(r)}</td>`:''}<td><button data-xdel="${k}:${i}">মুছুন</button></td></tr>`));
+window.idCard=(x,who)=>{const fem=who=='s'?x.g=='F':x.g?/মহিলা|নারী|F/i.test(x.g):/আক্তার|বেগম|সুলতানা|খাতুন|রাইসা|শাহনাজ|কুলসুম|আয়া/.test((x.name||'')+' '+(x.post||''));const src=x.photo||x.ph||avatar(fem);return `<div class="idc"><div class="top"><div class="inm">${esc(d.inst)}</div><small>${esc((d.info?.addr||'').replace(/(ডাকঘর|ডাকঘরঃ|ডাকঃ|উপজেলা|উপজেলাঃ|জেলা|জেলাঃ)\s*[:ঃ]?\s*/g,''))}</small><small>EIIN: ${esc(d.info?.eiin||'')}</small><div class="kind">${who=='t'?'পরিচয়পত্র':'শিক্ষার্থী পরিচয়পত্র'}</div></div><img src="${esc(src)}" alt="ছবি"><div class="nm">${esc(x.name||x.n)}</div><div><span class="pos">${who=='t'?esc(x.post||''):'শ্রেণি: '+esc(x.c||'')}</span></div><div>${who=='t'?(x.idx?'ইনডেক্স: '+esc(x.idx):''):'রোল: '+esc(x.r)}</div>${x.mob||x.mo?`<div>মোবাইল: ${esc(x.mob||x.mo)}</div>`:''}<div class="sig">প্রধানের স্বাক্ষর</div><div class="bot">মাদ্রাসা কোড: ${esc(d.info?.code||'')}</div></div>`};
+const prev=draw;
+draw=()=>{d.mod??={};armed='';prev();
+const nav=$('nav'),btn=j=>`<button data-tab="${T0+j}" class="${tab==T0+j?'on':''}">${ICON[j]} ${TABS[T0+j]}</button>`;
+const after=(t,ids)=>{const b=nav.querySelector(`[data-tab="${t}"]`),h=ids.map(btn).join('');b?b.insertAdjacentHTML('afterend',h):nav.insertAdjacentHTML('beforeend',h)};
+after(TABS.indexOf('শিক্ষক হাজিরা'),[0,1]);after(1,[2,3,4]);
+const j=tab-T0;if(j<0||j>4)return;const v=$('view');
+if(j==0){const m=month,saved=d.mod.sal?.[m],rows=saved||staff().filter(x=>x.basic||x.net||x.acc);
+const bank=d.mod.bank??'রূপালী ব্যাংক পিএলসি, কর্পোরেট শাখা, পটুয়াখালী';
+const sum=k=>rows.reduce((s,r)=>s+(Number(r[k])||0),0);
+v.innerHTML=`<div class="row"><input type="month" id="month" value="${m}"><button data-xsave>${saved?'তথ্য থেকে আবার তৈরি করুন':'এই মাসের শিট সংরক্ষণ করুন'}</button></div><div class="row"><input id="xbank" style="width:100%" value="${esc(bank)}" aria-label="ব্যাংক"></div><div class="doc">${head('শিক্ষক ও কর্মচারীদের বেতন-ভাতার বিবরণী')}<p>মাস: ${esc(m)}<br>ব্যাংক: ${esc(bank)}</p>${table(['ক্রঃ','ইনডেক্স','নাম','পদবী','একাউন্ট',...PAY.map(p=>p[1]),'স্বাক্ষর'],[...rows.map((r,i)=>`<tr><td>${i+1}</td>${['idx','name','post','acc'].map(k=>`<td>${esc(r[k]||'')}</td>`).join('')}${r.basic||r.net?PAY.map(p=>`<td>${esc(r[p[0]]||'')}</td>`).join(''):`<td colspan="${PAY.length}" style="text-align:center">অনুপস্থিতির কারণে বেতন করা গেল না</td>`}<td style="min-width:5rem"></td></tr>`),`<tr><th colspan="5">সর্বমোট</th>${PAY.map(p=>`<th>${sum(p[0])}</th>`).join('')}<th></th></tr>`],'sal')}<p>প্রধানের স্বাক্ষর: ________ &nbsp; সভাপতির স্বাক্ষর: ________</p></div>`+print}
+if(j==1){const q=d.mod.quota||'',y=day.slice(0,4),used={};(d.mod.leave||[]).filter(r=>r.from.startsWith(y)).forEach(r=>used[r.who]=(used[r.who]||0)+days(r));
+v.innerHTML=form('leave')+list('leave')+`<div class="row"><label>বছরে মোট ছুটি (দিন)<br><input type="number" id="xquota" value="${esc(q)}"></label></div>`+table(['নাম',y+' সালে নিয়েছেন','বাকি'],Object.entries(used).map(([n,u])=>`<tr><td>${esc(n)}</td><td>${u}</td><td>${q?q-u:'—'}</td></tr>`))}
+if(j==2){const a=who=='t'?staff():d.s.filter(s=>!cls||s.c==cls);
+v.innerHTML=`<div class="row"><select id="xwho" aria-label="কার কার্ড"><option value="t">শিক্ষক/কর্মচারী</option><option value="s" ${who=='s'?'selected':''}>শিক্ষার্থী</option></select><button data-xprint>প্রিন্ট করুন</button></div><div class="idcards">`+a.map(x=>idCard(x,who)).join('')+'</div>';
+v.querySelectorAll('.inm').forEach(el=>{let s=17;while(el.scrollWidth>el.clientWidth&&s>8)el.style.fontSize=(s-=.5)+'px'})}
+if(j==3)v.innerHTML=form('sch')+list('sch');
+if(j==4){v.innerHTML=form('disc')+list('disc');classPick()}};
+let dcls=null;
+function classPick(){const sel=$('x_who'),key=s=>'c:'+(s.c||'');
+const keys=[...new Set(d.s.map(key))].sort((a,b)=>a.localeCompare(b,'bn',{numeric:true}));
+if(!keys.includes(dcls))dcls=cls?'c:'+cls:'';
+sel.parentElement.insertAdjacentHTML('beforebegin','<label>শ্রেণি<br><select id="xdcls"></select></label>');
+const c=$('xdcls');c.add(new Option('শ্রেণি বাছুন',''));keys.forEach(k=>c.add(new Option(k.slice(2)||'শ্রেণি ছাড়া',k)));c.value=dcls;
+const fill=()=>{dcls=c.value;sel.innerHTML='';sel.add(new Option(dcls?'শিক্ষার্থী বাছুন':'আগে শ্রেণি বাছুন',''));
+d.s.filter(s=>key(s)==dcls).sort((a,b)=>String(a.r).localeCompare(String(b.r),'bn',{numeric:true})).forEach(s=>sel.add(new Option(`${s.n} (${s.c||''}, রোল ${s.r})`)))};
+c.onchange=fill;fill()}
+document.addEventListener('click',e=>{const t=e.target.dataset;
+if('xsave' in t){const s=d.mod.sal??={};if(s[month])delete s[month];else s[month]=staff().filter(x=>x.basic||x.net||x.acc).map(({photo,...x})=>x);save();draw()}
+if(t.xadd){const k=t.xadd,r={};F[k].forEach(([n])=>r[n]=$('x_'+n).value.trim());if(!r.who||(k=='leave'&&!days(r))||(k=='disc'&&!r.what))return say('ঘরগুলো ঠিকমতো পূরণ করুন।');(d.mod[k]??=[]).push(r);save();draw()}
+if(t.xdel){if(armed!=t.xdel){armed=t.xdel;e.target.textContent='নিশ্চিত?';return}const[k,i]=t.xdel.split(':');d.mod[k].splice(+i,1);save();draw()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(!['xwho','xbank','xquota'].includes(i))return;if(i=='xwho')who=e.target.value;else d.mod[i.slice(1)]=e.target.value;save();draw()});
+draw();
+})();
+</script>
+<style>
+.pdfmode .wrap{overflow:visible!important}
+.pdfmode button,.pdfmode .row{display:none!important}
+.pdfmode .doc{background:#fff!important;color:#000!important}
+.pdfmode .doc *{color:#000!important;background:transparent!important}
+.pdfmode .doc.wide,.pdfmode .wide .doc{width:max-content!important;max-width:none!important}
+.pdfmode .idc{box-shadow:none}
+</style>
+<script>
+(()=>{const prev=draw;draw=()=>{prev();const v=$('view');if(v.querySelector('.doc')&&!v.querySelector('[data-xprint]'))v.insertAdjacentHTML('beforeend','<div class="row" data-printrow><button type="button" data-xprint>🖨️ প্রিন্ট / PDF হিসেবে সেভ করুন</button></div>')};document.addEventListener('click',e=>{if(e.target.closest('[data-xprint]')){say('প্রিন্ট উইন্ডো খুলছে…');window.print();setTimeout(()=>say('প্রিন্ট উইন্ডোতে “Save as PDF” নির্বাচন করুন।'),500)}});draw()})();
+</script>
+<style>
+#pdfbox{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));max-width:30rem;margin:auto;z-index:20;background:var(--card);border:3px solid var(--acc);border-radius:12px;padding:.8rem;box-shadow:0 4px 20px #0006}
+#pdfbox p{margin:0 0 .6rem}
+#pdfbox a,#pdfbox button{display:inline-block;margin:0 .4rem .4rem 0;padding:.5rem .8rem;border:1px solid var(--acc);border-radius:6px;color:inherit;text-decoration:none}
+@media print{#pdfbox{display:none}}
+</style>
+<script>
+(()=>{
+const prev=draw;
+draw=()=>{prev();if(tab!=12||kind!='আইডি কার্ড')return;
+const v=$('view'),doc=v.querySelector('.doc'),s=d.s.find(s=>s.id==pick);if(!doc||!s)return;
+v.querySelectorAll('[data-xprint]').forEach(b=>b.closest('.row').remove());
+doc.outerHTML=idCard(s,'s')+'<div class="row"><button data-xprint>প্রিন্ট করুন</button></div>';
+v.querySelectorAll('.inm').forEach(el=>{let n=17;while(el.scrollWidth>el.clientWidth&&n>8)el.style.fontSize=(n-=.5)+'px'})};
+draw();
+})();
+</script>
+<style>
+.doc.cert{background:#fff!important;color:#000!important;border:0;border-radius:0;max-width:794px;margin:0 auto 1rem;padding:36px 34px;box-sizing:border-box;min-height:1060px;display:flex;flex-direction:column;line-height:2}
+.cert *{color:#000}
+.cert header{text-align:center;border-bottom:4px double #000;line-height:1.6;padding-bottom:4px}
+.cert .from{text-align:left;font-size:.95rem}
+.cert h2{margin:.2rem 0;font-size:clamp(1.25rem,6vw,2.3rem);color:#000}
+.cert .meta{display:flex;justify-content:space-between;gap:1rem;margin:4px 0 40px}
+.cert h3{text-align:center;font-size:1.55rem;margin:0 0 46px}
+.cert .txt{text-align:left;text-indent:3rem;margin:0 0 46px;font-size:1.05rem}
+.cert .f{font-weight:700;border-bottom:1px dotted #000;display:inline-block;min-width:4rem;text-align:center;text-indent:0;padding:0 6px}
+.cert .f.w{min-width:13rem}
+.cert table{width:100%;border-collapse:collapse;margin:0 0 1rem}
+.cert td{border:1px solid #000;padding:3px 8px}
+.cert .sign{margin:auto 0 0 auto;text-align:center;padding-top:70px;line-height:1.7}
+.pdfmode .doc.cert{width:794px!important;max-width:none!important}
+#view .cert.tc{line-height:1.5}
+#view .cert.tc .meta,#view .cert.tc h3,#view .cert.tc .txt{margin-bottom:12px}
+#view .cert.tc .sign{padding-top:40px}
+@media print{.doc.cert{min-height:255mm;padding:0 8mm}.cert h2{font-size:2.1rem}}
+</style>
+<script>
+(()=>{
+const KINDS=['প্রত্যয়নপত্র','প্রশংসাপত্র','চিঠি','টিসি'];
+const ADDR=[['village','গ্রাম'],['post','ডাকঘর'],['upz','উপজেলা','বাউফল'],['dist','জেলা','পটুয়াখালী']];
+const EXTRA={'প্রত্যয়নপত্র':[...ADDR,['conduct','স্বভাব ও চরিত্র','ভালো']],
+'প্রশংসাপত্র':[...ADDR,['session','শিক্ষাবর্ষ'],['dob','জন্ম তারিখ'],['conduct','স্বভাব ও চরিত্র','ভালো']],
+'চিঠি':[['to','প্রাপক','','area'],['subject','বিষয়'],['body','চিঠির লেখা','','area']],
+'টিসি':[['session','শিক্ষাবর্ষ'],['dob','জন্ম তারিখ'],['admit','ভর্তির তারিখ'],['leave','ছাড়ার তারিখ'],['reason','ছাড়ার কারণ'],['paid','বেতন পরিশোধ (যে মাস পর্যন্ত)'],['conduct','স্বভাব ও চরিত্র','ভালো']]};
+const bn=x=>String(x||'').replace(/\d/g,n=>'০১২৩৪৫৬৭৮৯'[n]);
+let blank=false,pending=null;
+const today=()=>bn(new Date().toLocaleDateString('en-GB'));
+const MEMO={'প্রত্যয়নপত্র':'প্রত্যয়ন','প্রশংসাপত্র':'প্রশংসা','টিসি':'টিসি','চিঠি':'পত্র'};
+const lastNo=q=>Math.max(Number(d.mod.memoNo?.[q])||0,Number(localStorage.getItem('school-khata-memono-'+q))||0);
+window.issueMemo=()=>{const p=pending;if(!p||!document.querySelector('#view .doc.cert'))return;p.saved[p.slot]={tag:p.tag,no:p.no};if(p.n>lastNo(p.q)){(d.mod.memoNo??={})[p.q]=p.n;localStorage.setItem('school-khata-memono-'+p.q,p.n)}save()};
+const prev=draw;
+draw=()=>{d.mod??={};d.info??={};
+prev();if(tab!=12)return;
+const v=$('view');
+if(!v.querySelector('#kind'))v.innerHTML=`<div class="row"><select id="kind">${KINDS.map(k=>`<option>${k}</option>`).join('')}</select></div><div class="doc"></div><div class="row"><button data-xprint>প্রিন্ট করুন</button></div>`;
+const sel=v.querySelector('#kind');
+if(![...sel.options].some(o=>o.value=='চিঠি'))sel.add(new Option('চিঠি'));
+if(!v.querySelector('.doc')){if(!EXTRA[kind])return}
+if(!EXTRA[kind]){sel.value=kind;return}
+sel.value=kind;
+const doc=v.querySelector('.doc');
+const s=(!blank&&kind!='চিঠি'&&d.s.find(s=>s.id==pick))||{};
+const key=kind=='চিঠি'?'letter':blank?'blank':s.id??'blank';
+const all=[['memo','স্মারক নং'],['date','তারিখ'],...EXTRA[kind]],saved=((d.mod.cert??={})[key]??={});
+const val=k=>saved[k]??(all.find(f=>f[0]==k)?.[2]||(k=='dob'?s.dob||'':''));
+const y=new Date().getFullYear(),tag=kind=='চিঠি'?y+'|'+val('subject'):String(y);
+pending=null;let memo=val('memo');
+if(!memo&&!(blank&&kind!='চিঠি')&&(s.id!==undefined||kind=='চিঠি')){const slot='memo:'+kind,q=y+'|'+kind,old=saved[slot]?.tag===tag?saved[slot].no:'',n=old?0:lastNo(q)+1;
+memo=old||`কাদাইআমা/${MEMO[kind]}/${bn(y)}/${bn(String(n).padStart(2,'0'))}`;pending={saved,slot,tag,q,n,no:memo}}
+const date=val('date')||today();
+const f=(x,w)=>`<span class="f${w?' w':''}">${esc(x||'')||'&nbsp;'}</span>`;
+const who=`${f(s.n,1)}, পিতা: ${f(s.fa,1)}, মাতা: ${f(s.ma,1)}, গ্রাম: ${f(val('village'),1)}, ডাকঘর: ${f(val('post'),1)}, উপজেলা: ${f(val('upz'),1)}, জেলা: ${f(val('dist'),1)}।`;
+let title=kind,body;
+if(kind=='প্রত্যয়নপত্র')body=`<p class="txt">এই মর্মে প্রত্যয়ন করা যাচ্ছে যে, ${who} সে অত্র মাদ্রাসায় ${f(s.c)} শ্রেণিতে অধ্যয়নরত। তার শ্রেণি রোল: ${f(s.r)}। সে মাদ্রাসার নিয়ম কানুন সর্বদা মান্য করেছে। আমার জ্ঞাতসারে তার স্বভাব ও চরিত্র ${esc(val('conduct'))}।</p><p class="txt">মাদ্রাসায় থাকাকালীন সে কোন অনিয়ম ও দৃষ্টিকটু কর্মে জড়িত ছিল না। আমি তার সুন্দর ভবিষ্যৎ এবং সাফল্য কামনা করছি।</p>`;
+else if(kind=='প্রশংসাপত্র')body=`<p class="txt">এই মর্মে প্রশংসাপত্র প্রদান করা যাচ্ছে যে, ${who} সে অত্র মাদ্রাসার ${f(s.c)} শ্রেণির শিক্ষার্থী। তার শ্রেণি রোল: ${f(s.r)}, শিক্ষাবর্ষ: ${f(val('session'))}, জন্ম তারিখ: ${f(val('dob'))}। আমার জ্ঞাতসারে তার স্বভাব ও চরিত্র ${esc(val('conduct'))}।</p><p class="txt">মাদ্রাসায় থাকাকালীন সে কোন অনিয়ম ও দৃষ্টিকটু কর্মে জড়িত ছিল না। আমি তার সুন্দর ভবিষ্যৎ এবং সাফল্য কামনা করছি।</p>`;
+else if(kind=='চিঠি'){title='';body=`<div style="white-space:pre-wrap;margin-bottom:24px">বরাবর,\n${esc(val('to'))}</div><p><b>বিষয়: ${esc(val('subject'))}</b></p><p>জনাব,</p><div style="white-space:pre-wrap;text-align:justify">${esc(val('body'))}</div>`}
+else{title='ছাড়পত্র (টিসি)';body=`<p class="txt">এই মর্মে জানানো যাচ্ছে যে, নিচে বর্ণিত শিক্ষার্থীকে আবেদনের প্রেক্ষিতে অত্র মাদ্রাসা থেকে ছাড়পত্র প্রদান করা হলো।</p><table>${[['শিক্ষার্থীর নাম',s.n],['পিতার নাম',s.fa],['মাতার নাম',s.ma],['শ্রেণি',s.c],['রোল',s.r],...EXTRA[kind].map(([k,t])=>[t,val(k)])].map(([a,c])=>`<tr><td>${a}</td><td>${esc(c||'')}</td></tr>`).join('')}</table>`}
+const i=d.info,short=(i.addr||'').replace(/(ডাকঘর|উপজেলা|জেলা)\s*[:ঃ-]?\s*/g,'');
+doc.className='doc cert'+(kind=='টিসি'?' tc':'');
+doc.innerHTML=`<header><div class="from">প্রেরকঃ অধ্যক্ষ/সম্পাদক</div><h2>${esc(d.inst)}</h2><div>${esc((i.addr||'').replace(/[:ঃ]/g,'-'))}।</div><div>স্থাপিতঃ ${esc(bn(i.est))}, মাদ্রাসা কোড-${esc(bn(i.code))}, ইআইআইএন-${esc(bn(i.eiin))}, মোবাইলঃ ${esc(bn(i.phone))}</div></header><div class="meta"><span>স্মারক নং- ${esc(memo)}</span><span style="min-width:9rem">তারিখ: ${esc(date)}</span></div>${title?`<h3>${title}</h3>`:''}${body}<div class="sign">${esc(i.head||'')}<br>অধ্যক্ষ<br>${esc(d.inst)}<br>${esc(short)}।</div>`;
+v.querySelectorAll('[data-cfrow]').forEach(e=>e.remove());
+doc.insertAdjacentHTML('beforebegin',`<div class="row" data-cfrow>${kind!='চিঠি'?`<label><input type="checkbox" id="cblank" ${blank?'checked':''}> ফাঁকা ফরম</label>`:''}${all.map(([k,t,,type])=>`<label style="${type?'width:100%':''}">${t}<br>${type?`<textarea data-cf="${k}" data-key="${key}" rows="${k=='body'?6:3}" style="width:100%">${esc(val(k))}</textarea>`:`<input data-cf="${k}" data-key="${key}" value="${esc(val(k))}" placeholder="${k=='memo'||k=='date'?'খালি রাখলে নিজে বসবে':''}">`}</label>`).join('')}</div>`)};
+document.addEventListener('change',e=>{const t=e.target;if(t.id=='cblank'){blank=t.checked;draw();return}
+const k=t.dataset.cf;if(!k)return;((d.mod.cert??={})[t.dataset.key]??={})[k]=t.value.trim();save();draw()});
+draw();
+})();
+</script>
+<style>
+#sheet{width:816px;height:1344px;box-sizing:border-box;padding:28px 30px;background:#fff;color:#111;font:12px/1.35 'Noto Sans Bengali','Hind Siliguri',system-ui,sans-serif}
+#sheet *{box-sizing:border-box;color:#111}
+#sheet header{position:relative;text-align:center;height:104px}#sheet header b{font-size:26px;color:#1e3a8a;display:block}
+#sheet header span{display:inline-block;background:#1e3a8a;color:#fff;border-radius:5px;padding:3px 18px;font-size:15px}
+#sheet .no{position:absolute;left:0;top:30px;text-align:left;line-height:2}
+#sheet .pic{position:absolute;right:0;top:0;width:88px;height:100px;border:1px dashed #555;display:flex;align-items:center;justify-content:center;font-size:10px}
+#sheet .pic img{width:100%;height:100%;object-fit:cover}
+#sheet h4{margin:6px 0 2px;background:#eef2f8;border-left:5px solid #1e3a8a;padding:2px 8px;font-size:13px;color:#1e3a8a}
+#sheet p{margin:2px 0;font-weight:600}
+#sheet .r{display:flex}#sheet .c{flex:1;border:1px solid #9aa8bd;margin:0 -1px -1px 0;min-height:40px;padding:2px 4px;font-size:10px;overflow-wrap:anywhere}
+#sheet .c div{font-size:13px;font-weight:600}
+#sheet .sign{display:flex;gap:40px;margin-top:44px;text-align:center}#sheet .sign span{flex:1;border-top:1px solid #111}
+</style>
+<script>
+(()=>{
+const T=TABS.length;TABS.push('শিক্ষার্থী ফরম');
+SEC[4][1].push(['sibn','সহোদরের নাম'],['sibrel','সম্পর্ক (ভাই/বোন)'],['sibc','সহোদরের শ্রেণি ও শাখা'],['sibr','সহোদরের রোল']);
+async function read(file){say('অফলাইন সংস্করণে ছবি থেকে স্বয়ংক্রিয় লেখা পড়া যায় না। ছবিটি দেখে নিচের ফরমে তথ্য হাতে লিখুন।');const a=$('alt');if(a)a.open=true}
+const E=v=>esc(v||''),box=v=>v?'☑':'☐';
+function sheet(s){
+const C=(t,v,w=1)=>`<div class="c" style="flex:${w}">${t}:<div>${E(v)}</div></div>`,R=(...a)=>`<div class="r">${a.join('')}</div>`;
+const bn=s.nb||(/[\u0980-\u09ff]/.test(s.n)?s.n:''),en=/[\u0980-\u09ff]/.test(s.n)?'':s.n,cs=[s.c,s.sec].filter(Boolean).join(' - ');
+const addr=o=>R(C('হোল্ডিং নম্বর / বাড়ির নম্বর / মহল্লা / গ্রাম',o.h,2),C('ইউনিয়ন',o.u))+R(C('ডাকঘর',o.p),C('উপজেলা / থানা',o.z),C('জেলা',o.d));
+const here={h:[s.house,s.road,s.vill].filter(Boolean).join(', '),u:s.uni,p:s.post,z:s.upz,d:s.dist};
+const par=(p,w,nameB,nameE)=>R(C(w+'র নাম (বাংলায়)',nameB),C(w+'র নাম (ইংরেজিতে)',nameE))+R(C(w+'র জাতীয় পরিচয়পত্র (NID)',s[p+'nid']),C(w+'র মোবাইল নম্বর',s[p+'mob']))+R(C(w+'র পেশা',s[p+'job']));
+const pn=v=>/[\u0980-\u09ff]/.test(v||'');
+const no=!s.dis||/^নেই|প্রযোজ্য/.test(s.dis);
+return `<div id="sheet"><header><div class="no">ফরম নং: ${E(s.form)||'....................'}<br>তারিখ: ${s.ad?E(s.ad.split('-').reverse().join('/')):'....../....../২০২......'}</div><b>${E(d.inst)}</b>${E(d.info?.addr)}<br><span>${ttl}</span><div class="pic">${/^data:image\/jpeg;base64,[\w+\/=]+$/.test(s.ph||'')?`<img src="${s.ph}">`:'পাসপোর্ট সাইজের<br>রঙিন ছবি'}</div></header>
+<h4>১. প্রাথমিক তথ্য</h4>${R(C('শিক্ষাবর্ষ',s.year),C(ttl.includes('তথ্য')?'শ্রেণি ও শাখা':'ভর্তি ইচ্ছুক শ্রেণি ও শাখা',cs),C('রোল নম্বর (অফিস কর্তৃক পূরণীয়)',s.r))}
+<h4>২. শিক্ষার্থীর ব্যক্তিগত তথ্য</h4>${R(C('শিক্ষার্থীর নাম (বাংলায়) *',bn),C('শিক্ষার্থীর নাম (ইংরেজিতে) *',en))}${R(C('জন্ম তারিখ (দিন/মাস/বছর) *',s.dob&&s.dob.split('-').reverse().join('/')),C('অনলাইন জন্ম নিবন্ধন নম্বর (১৭ ডিজিট) *',s.brn))}${R(`<div class="c">লিঙ্গ:<div>${box(s.g=='M')} ছাত্র &nbsp; ${box(s.g=='F')} ছাত্রী</div></div>`,`<div class="c">প্রতিবন্ধিতা:<div>${box(no&&s.dis)} নেই / প্রযোজ্য নয় &nbsp; ${box(!no)} আছে ${no?'':E(s.dis)}</div></div>`)}${R(C('শ্রেণি ও শাখা',cs),C('রোল নম্বর',s.r))}
+<h4>৩. ঠিকানা</h4><p>স্থায়ী ঠিকানা</p>${addr(here)}<p>বর্তমান ঠিকানা: ${box(s.same)} স্থায়ী ও বর্তমান ঠিকানা একই</p>${addr(s.same?{}:{h:s.cur})}
+<h4>৪. পিতা-মাতার তথ্য</h4>${par('fa','পিতা',s.fab||(pn(s.fa)?s.fa:''),pn(s.fa)?'':s.fa)}<p>মাতার তথ্য</p>${par('ma','মাতা',s.mab||(pn(s.ma)?s.ma:''),pn(s.ma)?'':s.ma)}
+<h4>৫. সহোদর ও বিকল্প অভিভাবকের তথ্য</h4><p>অত্র মাদ্রাসায় শিক্ষার্থীর কোনো ভাই বা বোন আছে কি? ${box(s.sib)} হ্যাঁ ${box(s.sib===false)} না</p>${R(C('সহোদরের নাম (বাংলায়)',s.sibn||s.sibx),C('সম্পর্ক (ভাই / বোন)',s.sibrel))}${R(C('শ্রেণি ও শাখা',s.sibc),C('রোল নম্বর',s.sibr))}${(a=>R(C('বিকল্প অভিভাবকের নাম (পিতা-মাতা ব্যতীত হলে)',a?s.gb||s.gn:''),C('সম্পর্ক ও মোবাইল নম্বর',a?[s.grel,s.mo].filter(Boolean).join(', '):'')))(!['পিতা','মাতা'].includes(s.grel)&&(s.gn||s.gb))}
+<h4>৬. ডকুমেন্ট যাচাই (অফিস কর্তৃক পূরণীয়)</h4>${R('<div class="c">যাচাইকৃত সংযুক্তি: &nbsp; ☐ জন্ম নিবন্ধন &nbsp; ☐ পিতার NID &nbsp; ☐ মাতার NID &nbsp; ☐ ছবি</div>')}${R(C('বিশেষ নোট / মন্তব্য',s.note))}
+${ttl.includes('তথ্য')?'':R('<div class="c" style="font-size:11px"><b>অঙ্গীকারনামা / ঘোষণা:</b> আমি এই মর্মে ঘোষণা করছি যে, উপরোক্ত সকল তথ্য আমার জ্ঞান ও বিশ্বাসমতে সম্পূর্ণ সত্য ও সঠিক। কোনো তথ্য অসত্য বা ভুয়া প্রমাণিত হলে কর্তৃপক্ষ ভর্তি বাতিল করার অধিকার সংরক্ষণ করবে এবং আমি ও আমার সন্তান প্রতিষ্ঠানের সকল নিয়ম-কানুন মেনে চলতে বাধ্য থাকব।</div>')}
+<div class="sign"><span>শিক্ষার্থী / অভিভাবকের স্বাক্ষর</span><span>যাচাইকারীর স্বাক্ষর</span><span>প্রতিষ্ঠান প্রধানের স্বাক্ষর</span></div></div>`}
+let who='',ttl='শিক্ষার্থী ভর্তি ফরম';
+async function save(){say('প্রিন্ট উইন্ডো খুলছে…');window.print();setTimeout(()=>say('প্রিন্ট উইন্ডোতে “Save as PDF” নির্বাচন করুন।'),500)}
+const prev=draw;
+draw=()=>{prev();$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${T}" class="${tab==T?'on':''}">🧾 ${TABS[T]}</button>`);
+if(tab!=T)return;const s=L.find(s=>s.id==who);
+$('view').innerHTML=`<div class="row"><label>হাতে লেখা ফরমের ছবি দিন<br><input type="file" accept="image/*" id="scan"></label></div>
+<details id="alt"><summary>ছবি থেকে তথ্য নেওয়ার নির্দেশনা</summary><p>সম্পূর্ণ অফলাইন ব্যবহারের জন্য ছবি থেকে স্বয়ংক্রিয় লেখা পড়ার সুবিধা নেই। ছবিটি দেখে নিচের ফরমের ঘরগুলো হাতে পূরণ করুন; অস্পষ্ট তথ্য অনুমান করবেন না।</p></details>
+<div class="row"><select id="ttl" aria-label="ফরমের ধরন">${['শিক্ষার্থী ভর্তি ফরম','শিক্ষার্থী তথ্য ফরম'].map(t=>`<option ${t==ttl?'selected':''}>${t}</option>`).join('')}</select><select id="who"><option value="">খালি ফরম</option>${L.map(x=>`<option value="${x.id}" ${x.id==who?'selected':''}>${esc((x.c||'')+' - '+x.r+' - '+x.n)}</option>`).join('')}</select><button data-pdfsheet>প্রিন্ট / PDF সেভ</button></div><div style="overflow:auto">${sheet(s||{n:''})}</div>`};
+document.addEventListener('change',e=>{if(e.target.id=='ttl'){ttl=e.target.value;draw()}if(e.target.id=='who'){who=e.target.value;draw()}if(e.target.id=='scan'&&e.target.files[0])read(e.target.files[0])});
+document.addEventListener('click',e=>{const t=e.target.dataset;if('pdfsheet' in t)save()});
+draw();
+})();
+</script>
+<script>
+(()=>{
+const T=TABS.length;TABS.push('বার্ষিক ফলাফল');
+const key=s=>String(s||'').normalize('NFC').replace(/\s+/g,'');
+function add(){if(d.imp2||d.academicYear||!D.some(k=>k.rows.length))return;let id=Date.now();
+d.oldMarks={...d.x,[d.en]:d.m};d.x={};d.m={};const an={};
+D.forEach(k=>{const same=d.s.filter(s=>num(s.c)==k.no),c=same[0]?.c||k.no.replace(/\d/g,x=>'০১২৩৪৫৬৭৮৯'[x]);
+k.rows.forEach(r=>{let s=same.find(s=>key(s.n)==key(r[1]));if(!s){s={id:id++,c,n:r[1]};d.s.push(s)}s.r=String(r[0]);
+an[s.id]=Object.fromEntries(r[2].map((m,i)=>[i,m]).filter(x=>x[1]!==null))})});
+d.en='বার্ষিক';d.m=an;d.imp2=true;save()}
+let k='';const prev=draw;
+draw=()=>{prev();$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${T}" class="${tab==T?'on':''}">📊 ${TABS[T]}</button>`);
+if(tab!=T)return;$('view').innerHTML=annualView(k)};
+document.addEventListener('change',e=>{if(e.target.id=='yk'){k=e.target.value;draw()}});
+add();draw();
+})();
+</script>
+<script>
+(()=>{let one='';const base=draw;
+draw=()=>{base();if(tab!=2||!cls)return;const S=subs(cls),t=$('view').querySelector('table');if(!S.length||!t)return;
+const i=S.indexOf(one);if(i<0)one='';
+t.parentElement.insertAdjacentHTML('beforebegin',`<div class="row"><label>বিষয়<br><select id="onesub"><option value="">সব বিষয় একসাথে</option>${S.map(n=>`<option ${n==one?'selected':''}>${esc(n)}</option>`).join('')}</select></label></div>`);
+if(i>=0)[...t.rows].forEach(r=>[...r.cells].forEach((c,k)=>{if(k>1&&k!=i+2)c.hidden=true}))};
+document.addEventListener('change',e=>{if(e.target.id=='onesub'){one=e.target.value;draw()}});
+document.addEventListener('keydown',e=>{if(e.key!='Enter'||!one||!e.target.dataset.mark)return;e.preventDefault();
+const a=[...document.querySelectorAll('input[data-mark]')].filter(x=>!x.closest('td').hidden);a[a.indexOf(e.target)+1]?.focus()});
+draw();
+})();
+</script>
+<script>
+(()=>{const base=draw;
+draw=()=>{base();const top=$('cls'),wrap=top.closest('label')||top,ex=$('exam');wrap.hidden=!!ex;wrap.style.display=ex?'none':'';
+if(!ex)return;const row=ex.parentElement;
+row.insertAdjacentHTML('beforeend','<select id="cls2" aria-label="শ্রেণি"></select>');
+const c=$('cls2');[...top.options].forEach(o=>{if(o.value||(tab!=2&&tab!=3&&tab!=9))c.add(new Option(o.text,o.value))});c.value=cls;
+const one=$('onesub');if(one){const old=one.closest('.row');row.append(one);old.remove();one.setAttribute('aria-label','বিষয়')}};
+document.addEventListener('change',e=>{if(e.target.id!='cls2')return;const t=$('cls');t.value=e.target.value;t.dispatchEvent(new Event('change',{bubbles:true}))});
+draw();
+})();
+</script>
+<style>
+.mcard{display:block;width:100%;text-align:left;margin:8px 0;padding:16px;font-size:18px;font-weight:700}
+.mcard small{display:block;font-size:13px;font-weight:400;opacity:.75;margin-top:4px}
+nav{display:flex;flex-wrap:wrap;gap:8px}nav .mcard,nav .mtitle{flex:1 0 100%;margin:0}
+</style>
+<style>
+#nav,.find[hidden],.tiles[hidden]{display:none!important}
+body{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.find input{width:100%;min-height:48px;border-radius:99px;padding:0 1rem;border:2px solid var(--acc)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.tiles h2{grid-column:1/-1;margin:0;font-size:1.15rem}
+.tiles button{min-height:96px;border-radius:14px;padding:8px 4px;line-height:1.3;font-weight:600;font-size:.9rem}
+.tiles span{display:block;font-size:2rem;line-height:1.4}
+.back{margin:0 0 .5rem;min-height:44px}
+.appbar{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--card);border-top:2px solid var(--acc);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
+.appbar div{display:grid;grid-template-columns:repeat(6,1fr);max-width:52rem;margin:auto}
+.appbar button{border:0;border-radius:8px;padding:4px 0;font-size:.72rem;min-height:52px}
+.appbar span{display:block;font-size:1.35rem}
+.appbar .dash{display:block;width:100%;max-width:52rem;margin:4px auto 0;min-height:44px;font-size:1rem;font-weight:600;border:1px solid var(--acc)}
+#pdfbox{bottom:calc(140px + env(safe-area-inset-bottom,0px))}
+.appbar{border-top:0;border-radius:18px 18px 0 0;box-shadow:0 -3px 14px rgba(0,0,0,.14)}
+.appbar button{background:transparent;border-radius:14px}
+.appbar button.on{background:var(--acc);color:var(--on);font-weight:700}
+.appbar .dash{border-radius:99px}
+.appbar .foot{display:flex;gap:6px;max-width:52rem;margin:4px auto 0}
+.appbar .foot button{flex:1;width:auto;margin:0;border-radius:99px;min-height:44px;font-size:1rem;font-weight:700}
+.appbar .foot .savebtn{border:0;background:var(--acc);color:var(--on)}
+#saved-toast{max-width:92vw;text-align:center}
+.savebar{position:sticky;bottom:calc(128px + env(safe-area-inset-bottom,0px));z-index:12;margin:.7rem 0;display:flex;justify-content:center}
+.savebar button{width:100%;max-width:26rem;min-height:50px;border:0;border-radius:99px;background:var(--acc);color:var(--on);font-size:1.05rem;font-weight:700;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.tiles h2{border-left:6px solid var(--acc);padding-left:.6rem}
+.tiles button{border:1px solid hsl(var(--h) 45% 60%/.55);background:var(--card);background:linear-gradient(160deg,hsl(var(--h) 70% 50%/.16),var(--card) 75%);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tiles button span{width:3rem;height:3rem;margin:0 auto .3rem;border-radius:50%;background:hsl(var(--h) 65% 50%/.18);font-size:1.6rem;line-height:3rem}
+.tiles button:active{transform:scale(.96)}
+#saved-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(192px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--acc);color:var(--on);padding:.55rem 1.1rem;border-radius:99px;font-weight:700;white-space:normal;width:max-content;box-shadow:0 4px 14px rgba(0,0,0,.25);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;pointer-events:none}
+#saved-toast.show{opacity:1;visibility:visible}
+#inst{display:none!important}
+h1{font-size:1.25rem;line-height:1.4;text-align:center;margin:.2rem 0 .5rem}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin:.6rem 0}
+.sum div{padding:.7rem;border-radius:16px;border:1px solid hsl(var(--h) 45% 60%/.5);background:var(--card);background:linear-gradient(150deg,hsl(var(--h) 70% 50%/.18),var(--card) 80%);box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.sum div:last-child:nth-child(odd){grid-column:1/-1}
+.sum i{font-style:normal;font-size:1.5rem;display:block}
+.sum span,.sum small{display:block;font-size:.82rem}
+.sum b{display:block;font-size:1.7rem}
+.cls-table{overflow-x:auto}
+.cls-table table{width:100%;font-size:.8rem;text-align:center}
+.cls-table th,.cls-table td{padding:.45rem .2rem;text-align:center}
+.cls-table tr:last-child{font-weight:700}
+.instinfo{margin:1rem 0;padding:.7rem .9rem;background:var(--card);border:1px solid var(--line);border-radius:14px;line-height:1.8}
+.instinfo summary{font-weight:700;cursor:pointer}
+body.on-dash h1{font-size:1.05rem;margin:0 0 .3rem;padding-bottom:.2rem}
+body.on-dash #back,body.on-dash .dash-title{display:none!important}
+body.on-dash .find{margin:.3rem 0;padding:.4rem .9rem;min-height:38px}
+body.on-dash #view{margin-top:0}
+body.on-dash #view h3{font-size:.95rem;margin:.45rem 0 .25rem}
+.sum{grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.3rem 0}
+.sum div{padding:.4rem .2rem;text-align:center;border-radius:12px}
+.sum div:last-child:nth-child(odd){grid-column:auto}
+.sum i{font-size:1.15rem;line-height:1.3}
+.sum span{font-size:.72rem;line-height:1.3}
+.sum b{font-size:1.35rem;line-height:1.3}
+.sum em{font-style:normal;font-size:.85rem;font-weight:400}
+.cls-table table{margin:0}
+.cls-table th,.cls-table td{padding:.22rem .15rem;line-height:1.35}
+.staffline{display:block;text-align:center}
+@media screen{
+body{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+.tiles{gap:8px;margin:8px 0}
+.tiles h2{font-size:1rem}
+.tiles button{min-height:0;padding:6px 3px;font-size:.78rem;border-radius:12px}
+.tiles button span{width:2.2rem;height:2.2rem;line-height:2.2rem;font-size:1.2rem;margin:0 auto .15rem}
+.appbar{display:flex;align-items:stretch;justify-content:center;gap:2px;padding-top:3px;border-radius:14px 14px 0 0}
+.appbar>div{flex:6;margin:0;max-width:36rem;gap:2px}
+.appbar .foot{order:-1;flex:1;margin:0;max-width:6rem;display:flex}
+.appbar button,.appbar .foot button{min-height:46px;margin:0;padding:2px 0;font-size:.68rem;border-radius:10px;line-height:1.25}
+.appbar .foot button.dash{border:0;width:100%;font-weight:600}
+.appbar span{font-size:1.1rem;line-height:1.3}
+.savebar{bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+.savebar button{min-height:42px;font-size:.95rem;max-width:18rem}
+#saved-toast{bottom:calc(122px + env(safe-area-inset-bottom,0px))}
+}
+@media screen and (min-width:760px){
+html{font-size:15px}
+h1{font-size:1.2rem}
+.find{max-width:28rem}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(125px,1fr))}
+.sum{max-width:44rem;margin-left:auto;margin-right:auto}
+.sum i{display:none}
+body.on-dash #view h3{margin:.3rem 0 .15rem}
+.cls-table{max-width:52rem;margin:auto}
+}
+h1+.row>button[data-go]{display:none!important}
+@media print{.savebar,#saved-toast,.appbar,.find,.tiles,.back{display:none!important}body{padding-bottom:0}}
+</style>
+<script>
+const YEAR_TAB=TABS.length;TABS.push('শিক্ষাবর্ষ সংযোজন');
+(()=>{const prev=draw;draw=()=>{prev();$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${YEAR_TAB}" class="${tab===YEAR_TAB?'on':''}">📅 ${TABS[YEAR_TAB]}</button>`)}})();
+</script>
+<script>
+(()=>{
+const G=[['👥','শিক্ষার্থী',['নতুন ভর্তি','ভর্তি ফরম','শিক্ষার্থী','তথ্য','হাজিরা','শিক্ষার্থী ফরম','পরিচয়পত্র','বৃত্তি','শৃঙ্খলা']],
+['🧑‍🏫','শিক্ষক',['শিক্ষক তথ্য','শিক্ষক','শিক্ষক হাজিরা','বেতন শিট','ছুটি']],
+['📝','পরীক্ষা',['নম্বর','ফলাফল','শিক্ষক নম্বর ফাইল','রিভিউ','প্রবেশপত্র','ট্যাবুলেশন','বার্ষিক ফলাফল','রুটিন ও সিট']],
+['💰','হিসাব',['ফি','আয়-ব্যয়','রিপোর্ট']],
+['🏫','অফিস',['প্রতিষ্ঠান','কমিটি','নোটিশ','কাগজপত্র','লাইব্রেরি']],
+['⚙️','ডেটা',['ব্যাকআপ','শিক্ষাবর্ষ সংযোজন','AI/OCR থেকে তথ্য আমদানি']]];
+const LB={'শিক্ষার্থী':'শিক্ষার্থী তালিকা','তথ্য':'শিক্ষার্থীর তথ্য','শিক্ষক':'শিক্ষক তালিকা','শিক্ষাবর্ষ সংযোজন':'শিক্ষাবর্ষ','AI/OCR থেকে তথ্য আমদানি':'AI/OCR আমদানি'};
+const IC={'প্রবেশপত্র':'🎫','রিভিউ':'⚠️','শিক্ষাবর্ষ সংযোজন':'📅','AI/OCR থেকে তথ্য আমদানি':'📥','প্রতিষ্ঠান':'🏫','কমিটি':'🤝','নোটিশ':'📢','শিক্ষক তথ্য':'🗂️','শিক্ষক':'🧑‍🏫','শিক্ষক হাজিরা':'🕘','বেতন শিট':'💵','ছুটি':'🏖️','নতুন ভর্তি':'➕','ভর্তি ফরম':'📝','শিক্ষার্থী':'👥','তথ্য':'🪪','হাজিরা':'✅','শিক্ষার্থী ফরম':'🧾','পরিচয়পত্র':'🆔','বৃত্তি':'🎓','শৃঙ্খলা':'📋','নম্বর':'✏️','ফলাফল':'🏆','শিক্ষক নম্বর ফাইল':'📥','ট্যাবুলেশন':'📊','বার্ষিক ফলাফল':'📅','রুটিন ও সিট':'🗓️','ফি':'💰','আয়-ব্যয়':'🧮','রিপোর্ট':'📈','কাগজপত্র':'📄','লাইব্রেরি':'📚','ব্যাকআপ':'💾'};
+const WORDS={'শিক্ষাবর্ষ সংযোজন':'বছর আর্কাইভ ব্যাকআপ উত্তরণ প্রমোশন session year promotion','বেতন শিট':'salary beton','ফি':'টাকা বেতন আদায় বকেয়া fee','হাজিরা':'উপস্থিতি attendance hajira','শিক্ষক হাজিরা':'উপস্থিতি attendance','নম্বর':'মার্ক mark number','ফলাফল':'রেজাল্ট মার্কশিট result','নতুন ভর্তি':'admission vorti','কাগজপত্র':'টিসি প্রত্যয়ন প্রশংসা চিঠি রসিদ','তথ্য':'খোঁজ মোবাইল ছবি','ব্যাকআপ':'excel backup','রুটিন ও সিট':'routine seat','পরিচয়পত্র':'আইডি কার্ড id card'};
+const N=s=>s.normalize('NFC').toLowerCase(),clean=t=>t.replace(/^[^A-Za-z0-9\u0980-\u09FF]+/,'').trim().normalize('NFC').toLowerCase();
+let grid=null;
+const source=name=>[...$('nav').querySelectorAll('button')].find(b=>clean(b.textContent)==N(name));
+const tile=n=>`<button data-go="${n}" style="--h:${[160,215,265,35,190,330][G.findIndex(x=>x[2].includes(n))]??160}"><span>${IC[n]}</span>${LB[n]||n}</button>`;
+$('view').insertAdjacentHTML('beforebegin','<div class="find"><input id="find" type="search" placeholder="🔍 মেনু খুঁজুন: হাজিরা, বেতন, ফলাফল" aria-label="মেনু খুঁজুন"></div><div class="tiles" id="found" hidden></div><button class="back" id="back">← ফিরে যান</button><div class="tiles" id="tiles"></div>');
+document.body.insertAdjacentHTML('beforeend','<div class="appbar"><div>'+G.map((g,i)=>`<button data-g="${i}"><span>${g[0]}</span>${g[1]}</button>`).join('')+'</div><p class="foot"><button class="dash" data-dash><span>🏠</span>হোম</button></p></div>');
+const here=()=>{const b=$('nav').querySelector('button.on');return b?clean(b.textContent):''};
+function overview(){
+const today=new Date().toLocaleDateString('en-CA'),staff=d.mod?.tinfo?.length?d.mod.tinfo:d.t,ta=d.mod?.tatt?.[today]||{},sa=d.a[today]||{},m=today.slice(0,7),i=d.info||{};
+const male=staff.filter(t=>/^পুরুষ/.test(t.g||'')).length,female=staff.filter(t=>/^(মহিলা|নারী)/.test(t.g||'')).length;
+const card=(t,v)=>`<div>${t}<b>${v}</b></div>`;
+const ORDER=['ষষ্ঠ','সপ্তম','অষ্টম','নবম','দশম'],rank=c=>{const n=ORDER.indexOf(c);return n<0?ORDER.length:n};
+const C=[...new Set(d.s.map(s=>s.c||''))].sort((a,b)=>rank(a)-rank(b));
+const tile2=(ic,t,v,h,extra='')=>`<div style="--h:${h}"><i>${ic}</i><span>${t}</span><b>${v}</b>${extra}</div>`;
+const line=(name,a)=>{const g=a.some(s=>s.g=='M'||s.g=='F'),num=k=>a.filter(s=>s[k]).length;return `<tr><th>${esc(name)}</th><td><b>${a.length}</b></td><td>${g?a.filter(s=>s.g=='M').length:'–'}</td><td>${g?a.filter(s=>s.g=='F').length:'–'}</td><td>${num('st')}</td><td>${num('rv')}</td><td>${num('rp')}</td></tr>`};
+return `<h2 class="dash-title">এক নজরে</h2><div class="sum">${tile2('✅','শিক্ষার্থী উপস্থিত',d.s.filter(s=>sa[s.id]).length+'<em>/'+d.s.length+'</em>',160)}${tile2('🧑‍🏫','শিক্ষক উপস্থিত',d.t.filter(t=>ta[t.n+'|'+(t.p||'')]).length+'<em>/'+staff.length+'</em>',215)}${tile2('💰','এ মাসের ফি',d.s.reduce((t,s)=>t+(Number(d.f[s.id]?.[m])||0),0)+'<em> ৳</em>',35)}</div>${male+female?`<small class="staffline">শিক্ষক-কর্মচারী: পুরুষ ${male} · মহিলা ${female}</small>`:''}
+<h3>শ্রেণিভিত্তিক তথ্য</h3><div class="cls-table"><table><thead><tr><th>শ্রেণি</th><th>মোট</th><th>ছাত্র</th><th>ছাত্রী</th><th>উপ&shy;বৃত্তি</th><th>রাজস্ব বৃত্তি</th><th>পুনরা&shy;বৃত্তি</th></tr></thead><tbody>${C.map(c=>line(c||'শ্রেণি নেই',d.s.filter(s=>(s.c||'')==c))).join('')}${line('সর্বমোট',d.s)}</tbody></table></div>${d.s.some(s=>!s.g)?'<small>“–” মানে লিঙ্গের তথ্য দেওয়া হয়নি।</small>':''}
+<details class="instinfo"><summary>🏫 প্রতিষ্ঠানের বিস্তারিত</summary><div>${[['প্রধান',i.head],['মোবাইল',i.phone],['EIIN',i.eiin],['মাদ্রাসা কোড',i.code],['এমপিও কোড',i.mpo],['প্রতিষ্ঠা',i.est],['ঠিকানা',i.addr]].filter(x=>x[1]).map(([k,v])=>`${k}: ${esc(v)}`).join('<br>')}</div></details>`}
+const base=draw;
+draw=()=>{base();const on=grid===null,v=$('view'),dash=on&&tab==13;
+v.hidden=!on;$('tiles').hidden=on;$('back').hidden=!on||dash;
+if(!on)$('tiles').innerHTML=`<h2>${G[grid][0]} ${G[grid][1]}</h2>`+G[grid][2].filter(n=>source(n)||n==='শিক্ষক নম্বর ফাইল'||n==='রিভিউ'||n==='AI/OCR থেকে তথ্য আমদানি').map(tile).join('');
+const top=$('cls'),w=top.closest('label')||top;if(!on||dash){w.hidden=true;w.style.display='none'}
+if(dash)v.insertAdjacentHTML('afterbegin',overview());
+const g=on?G.findIndex(x=>x[2].some(n=>N(n)==here())):grid;
+document.querySelectorAll('.appbar [data-g]').forEach(b=>b.classList.toggle('on',!dash&&+b.dataset.g==g));
+document.querySelector('[data-dash]').classList.toggle('on',dash)};
+const clear=()=>{$('find').value='';$('found').hidden=true};
+function open(name){const b=source(name);if(!b)return;grid=null;clear();b.click();draw();scrollTo(0,0)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-go],[data-g],[data-dash],#back');
+if(t){e.stopPropagation();clear();
+if(t.dataset.go)return open(t.dataset.go);
+if('dash' in t.dataset){grid=null;tab=13}
+else if(t.dataset.g!==undefined)grid=+t.dataset.g;
+else if(window.navBack&&navBack())return;
+else{const g=G.findIndex(x=>x[2].some(n=>N(n)==here()));if(g<0)tab=13;else grid=g}
+draw();scrollTo(0,0);return}
+if(e.target.closest('[data-full],[data-tab]'))grid=null},true);
+$('find').addEventListener('input',e=>{const q=N(e.target.value.trim()),box=$('found');box.hidden=!q;if(!q)return;
+const hit=G.flatMap(x=>x[2]).filter(n=>N(n+' '+(LB[n]||'')+' '+(WORDS[n]||'')).includes(q)&&(source(n)||n==='শিক্ষক নম্বর ফাইল'||n==='রিভিউ'));
+box.innerHTML=hit.length?hit.map(tile).join(''):'<p>কিছু পাওয়া যায়নি।</p>'});
+window.navState={get:()=>({tab,grid}),set:v=>{tab=v.tab;grid=v.grid;clear();draw();scrollTo(0,0)}};
+tab=13;draw();
+})();
+</script>
+
+<script>
+// Offline teacher marks exchange module (pilot)
+(()=>{
+ const TAB=TABS.length; TABS.push('শিক্ষক নম্বর আদান-প্রদান');
+ const esc2=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const bnNum=v=>String(v).replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x));
+ const norm=v=>String(v??'').trim().normalize('NFC');
+ const subList=()=>{const c=$('cls')?.value||cls||d.s[0]?.c||'';return (D.find(x=>x.no==num(c))?.sub||[]).map((name,i)=>({name,index:i}));};
+ const assignments=()=>d.teacherAssignments||(d.teacherAssignments=[]);
+ const teacherList=()=> (d.mod?.tinfo?.length?d.mod.tinfo:(d.t||[])).filter(t=>String(t.idx||t.index||'').trim() && String(t.name||t.n||'').trim());
+ const examNames=['অর্ধবার্ষিক','নির্বাচনী','বার্ষিক','অন্যান্য'];
+ function render(){
+   if(tab!==TAB)return;
+   const A=assignments(),classes=[...new Set(d.s.map(x=>x.c).filter(Boolean))],teachers=teacherList();
+   const teacherOptions=teachers.map(t=>{const idx=String(t.idx||t.index),name=String(t.name||t.n||'');return `<option value="${esc2(idx)}" data-name="${esc2(name)}">${esc2(name)} — ইনডেক্স: ${esc2(idx)}${t.post?' — '+esc2(t.post):''}</option>`}).join('');
+   const subOptions=classes.length?classes.map(c=>`<option>${esc2(c)}</option>`).join(''):'';
+   const rows=A.map((a,i)=>`<tr><td>${esc2(a.teacherName)}</td><td>${esc2(a.teacherIndex)}</td><td>${esc2(a.className)}</td><td>${esc2(a.subject)}</td><td>${esc2(a.exam)}</td><td>${a.fullMark}</td><td><button data-roster="${i}">শিক্ষক ফাইল তৈরি</button> <button data-adel="${i}">মুছুন</button></td></tr>`).join('');
+   $('view').innerHTML=`<h2>শিক্ষক নম্বর আদান-প্রদান</h2>
+   <p>প্রথমে শিক্ষক ও তাঁর নির্দিষ্ট বিষয়/শ্রেণির দায়িত্ব তৈরি করুন। এরপর শিক্ষক ফাইল তৈরি করে WhatsApp/ Bluetooth/ Nearby Share/ পেনড্রাইভে পাঠান। শিক্ষক নম্বর দিয়ে আলাদা JSON ফাইল ফেরত দেবেন।</p>
+   <h3>নতুন শিক্ষকের নম্বর জমার দায়িত্ব</h3>
+   <div class="row"><label>শিক্ষকের নাম ও ইনডেক্স নম্বর<br><select id="ta-teacher" ${teachers.length?'':'disabled'}><option value="">শিক্ষক নির্বাচন করুন</option>${teacherOptions}</select></label></div>${teachers.length?'':'<p class="bad">শিক্ষক নির্বাচন করতে আগে “শিক্ষক তথ্য” মডিউলে শিক্ষকের নাম ও ইনডেক্স নম্বর সংরক্ষণ করুন।</p>'}
+   <div class="row"><select id="ta-class">${subOptions}</select><select id="ta-sub"></select><select id="ta-exam">${examNames.map(x=>`<option ${x===(d.en||'অর্ধবার্ষিক')?'selected':''}>${x}</option>`).join('')}</select><input id="ta-exam-custom" placeholder="অন্যান্য পরীক্ষার নাম" style="display:none"><input id="ta-full" type="number" min="1" max="300" value="100" placeholder="পূর্ণমান"></div>
+   <button data-aadd>দায়িত্ব যোগ করুন</button>
+   <h3>নির্ধারিত দায়িত্বসমূহ</h3>
+   <div class="wrap"><table><tr><th>শিক্ষকের নাম</th><th>ইনডেক্স নম্বর (Teacher ID)</th><th>শ্রেণি</th><th>বিষয়</th><th>পরীক্ষা</th><th>পূর্ণমান</th><th>কাজ</th></tr>${rows||'<tr><td colspan="7">এখনো দায়িত্ব তৈরি হয়নি।</td></tr>'}</table></div>
+   <h3>শিক্ষকের নম্বর ফাইল গ্রহণ</h3>
+   <p>শিক্ষকের পাঠানো <b>.json</b> নম্বর ফাইল নির্বাচন করুন। যোগ করার আগে ফাইলের শিক্ষক, বিষয়, পরীক্ষা, রোল ও নম্বর যাচাই করা হবে।</p>
+   <label>নম্বর ফাইল নির্বাচন করুন <input type="file" id="marks-in" accept=".json,application/json"></label>
+   <div id="marks-preview"></div>
+   <h3>নম্বর গ্রহণ ও সংশোধনের ইতিহাস</h3><div class="wrap"><table><tr><th>সময়</th><th>শিক্ষক</th><th>শ্রেণি</th><th>বিষয়</th><th>রোল</th><th>আগের</th><th>নতুন</th></tr>${(d.markImportHistory||[]).slice(-30).reverse().map(h=>`<tr><td>${esc2(new Date(h.at).toLocaleString('bn-BD'))}</td><td>${esc2(h.teacherName)} (${esc2(h.teacherIndex)})</td><td>${esc2(h.className)}</td><td>${esc2(h.subject)}</td><td>${esc2(h.roll)}</td><td>${h.oldMark??'—'}</td><td>${h.newMark}</td></tr>`).join('')||'<tr><td colspan="7">এখনো কোনো নম্বর গ্রহণ করা হয়নি।</td></tr>'}</table></div>
+   <p class="bad">সতর্কতা: শিক্ষক অ্যাপের ফাইলকে পরিচয় যাচাইয়ের শক্তিশালী নিরাপত্তা ব্যবস্থা মনে করবেন না। ইনডেক্স নম্বর পরিচিতি; গোপন পাসওয়ার্ড নয়। ফাইল গ্রহণের আগে দায়িত্ব ও নম্বর যাচাই করবেন।</p>`;
+   const cl=$('ta-class'),su=$('ta-sub'),ex=$('ta-exam'),exCustom=$('ta-exam-custom');ex.onchange=()=>{exCustom.style.display=ex.value==='অন্যান্য'?'':'none'};ex.onchange(); const fill=()=>{const ss=D.find(x=>x.no==num(cl.value))?.sub||[];su.innerHTML=ss.map((x,i)=>`<option value="${i}">${esc2(x)}</option>`).join('')}; cl.onchange=fill;fill();
+ }
+ const oldDraw=draw; draw=()=>{oldDraw();$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${TAB}" class="${tab===TAB?'on':''}">📥 শিক্ষক নম্বর ফাইল</button>`);render();};
+ // Capture this tab before the core navigation handler so it cannot be swallowed by another delegated click handler.
+
+ // Capture this tab before the core navigation handler so it cannot be swallowed by another delegated click handler.
+ document.addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b||Number(b.dataset.tab)!==TAB)return;e.preventDefault();e.stopImmediatePropagation();tab=TAB;draw();},true);
+ document.addEventListener('click',e=>{
+   const t=e.target.closest('button')?.dataset||{};
+   if('aadd' in t){const teacherSelect=$('ta-teacher'),teacherIndex=norm(teacherSelect?.value),teacherName=norm(teacherSelect?.selectedOptions?.[0]?.dataset?.name),className=$('ta-class').value,subjectIndex=Number($('ta-sub').value),subject=(D.find(x=>x.no==num(className))?.sub||[])[subjectIndex],exam=$('ta-exam').value==='অন্যান্য'?norm($('ta-exam-custom').value):$('ta-exam').value,fullMark=Number($('ta-full').value);
+     if(!teacherIndex||!teacherName||!className||!subject||!exam||exam==='অন্যান্য'||!Number.isFinite(fullMark)||fullMark<1||fullMark>300){say('শিক্ষক, শ্রেণি, বিষয় ও সঠিক পূর্ণমান নির্বাচন করুন। শিক্ষকের ইনডেক্স নম্বর শিক্ষক তথ্য থেকে স্বয়ংক্রিয়ভাবে নেওয়া হবে।');return;}
+     if(assignments().some(a=>a.className===className&&a.subjectIndex===subjectIndex&&a.exam===exam)){say('এই শ্রেণি, বিষয় ও পরীক্ষার দায়িত্ব আগে থেকেই একজন শিক্ষককে দেওয়া হয়েছে। আগে সেই দায়িত্ব পরিবর্তন বা মুছুন।');return;}
+     assignments().push({assignmentId:'A'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),teacherIndex,teacherName,className,subjectIndex,subject,exam,fullMark,createdAt:new Date().toISOString()});save();draw();say('শিক্ষকের দায়িত্ব যোগ হয়েছে।');
+   }
+   if(t.roster!==undefined){const a=assignments()[Number(t.roster)];if(!a)return;const students=d.s.filter(st=>norm(st.c)===norm(a.className)).map(st=>({studentId:String(st.id),roll:String(st.r),name:String(st.nb||st.n||'')})).sort((x,y)=>Number(bnNum(x.roll))-Number(bnNum(y.roll)));
+     if(!students.length){say('এই শ্রেণিতে শিক্ষার্থী পাওয়া যায়নি।');return;}
+     const pack={format:'madrasa-teacher-roster',version:1,institution:d.inst||'কারখানা দারুল ইসলাম আলিম মাদ্রাসা',assignment:{assignmentId:a.assignmentId,teacherName:a.teacherName,teacherIndex:a.teacherIndex,className:a.className,subject:a.subject,subjectIndex:a.subjectIndex,exam:a.exam,fullMark:a.fullMark,createdAt:a.createdAt},students,issuedAt:new Date().toISOString()};
+     downloadJson(pack,`${a.className}-${a.subject}-${a.teacherName}-${a.teacherIndex}.json`);say('শিক্ষকের জন্য তালিকা ফাইল তৈরি হয়েছে।');
+   }
+   if(t.adel!==undefined){const i=Number(t.adel);askYes('এই দায়িত্ব মুছে ফেলবেন?').then(ok=>{if(ok){assignments().splice(i,1);save();draw();}});}
+ });
+ function downloadJson(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+ let pending=null;
+ const nameKey=v=>norm(v).replace(/[\s.ঃ:]/g,'').toLowerCase();
+ // ফাইলের প্রতিটি লাইন: মিললে সরাসরি, না মিললে প্রধান শিক্ষকের রিভিউতে
+ function plan(pack,a){
+  const c=canon(a.className),idx=Number(a.subjectIndex),full=Number(a.fullMark),ex=examMarks(a.exam,false),inClass=d.s.filter(s=>canon(s.c)===c);
+  const out={direct:[],add:[],review:[],same:0},seen=new Map();
+  const base={exam:a.exam,className:c,subjectIndex:idx,subject:a.subject,fullMark:full,teacherName:a.teacherName,teacherIndex:a.teacherIndex};
+  const flag=o=>out.review.push({...base,...o});
+  const ok=m=>m!==''&&m!==null&&Number.isFinite(Number(m))&&Number(m)>=0&&Number(m)<=full;
+  const put=(st,m)=>{const id=String(st.id),who={studentId:id,roll:st.r,name:st.n},old=ex[id]?.[idx]??seen.get(id);
+   if(old===undefined){seen.set(id,Number(m));out.direct.push({...who,mark:Number(m)})}
+   else if(Number(old)===Number(m))out.same++;
+   else flag({type:'conflict',...who,oldMark:Number(old),newMark:Number(m),reason:'আগের নম্বরের সঙ্গে অমিল'})};
+  for(const m of pack.marks){const st=inClass.find(s=>String(s.id)===String(m.studentId)),sameRoll=st&&enD(st.r).trim()===enD(m.roll).trim();
+   if(!sameRoll){const g=st||inClass.find(s=>enD(s.r).trim()===enD(m.roll).trim());flag({type:'nomatch',studentId:g?String(g.id):'',roll:String(m.roll??''),name:'',newMark:m.mark,reason:'রোল বা শিক্ষার্থী তালিকার সঙ্গে মিলছে না'})}
+   else if(!ok(m.mark))flag({type:'invalid',studentId:String(st.id),roll:st.r,name:st.n,newMark:m.mark,reason:'নম্বর পূর্ণমানের বাইরে'});
+   else put(st,m.mark);}
+  for(const x of (Array.isArray(pack.newStudents)?pack.newStudents:[])){const r=enD(x.roll??'').trim(),n=String(x.name??'').trim(),info={roll:String(x.roll??''),name:n,newMark:x.mark,studentId:''};
+   const st=inClass.find(s=>enD(s.r).trim()===r),pendingAdd=out.add.find(y=>enD(y.roll).trim()===r);
+   if(!r||!n||!ok(x.mark))flag({type:'nomatch',...info,reason:'নতুন শিক্ষার্থীর তথ্য বা নম্বর অসম্পূর্ণ/ভুল'});
+   else if(st){if(nameKey(st.n)===nameKey(n)||nameKey(st.nb)===nameKey(n))put(st,x.mark);else flag({type:'nomatch',...info,studentId:String(st.id),reason:`একই রোলে তালিকায় অন্য নাম আছে: ${st.n}`})}
+   else if(pendingAdd)flag({type:'nomatch',...info,reason:'ফাইলে একই রোল দুইবার'});
+   else out.add.push({roll:String(x.roll),name:n,mark:Number(x.mark)});}
+  return out;
+ }
+ const keyOf=p=>p.fileId||`${p.assignmentId}|${p.createdAt}|${p.marks.length}`;
+ function applyPack(pack,a){
+  d.importedMarkFiles??=[];d.review??=[];const fk=keyOf(pack);
+  if(d.importedMarkFiles.includes(fk))return say('এই নম্বর ফাইলটি আগে গ্রহণ করা হয়েছে।'),false;
+  if(scaleClash(a)){if(d.review.some(r=>r.type==='scale'&&keyOf(r.pack)===fk))return say('ফাইলটি আগে থেকেই রিভিউতে আছে।'),false;
+   d.review.push({id:'R'+Date.now().toString(36),type:'scale',pack,a:{...a},oldFull:fullOf(a.exam,a.className,Number(a.subjectIndex)),at:new Date().toISOString()});save();draw();say('পূর্ণমান আগের নম্বরের সঙ্গে মিলছে না; ফাইলটি রিভিউতে রাখা হয়েছে।');return true}
+  const p=plan(pack,a),c=canon(a.className),idx=Number(a.subjectIndex);
+  setFull(a.exam,c,idx,a.fullMark);
+  for(const x of p.direct)writeMark(a,x.studentId,x.mark,x.roll,fk);
+  for(const x of p.add){const id='T'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);d.s.push({id,c,r:x.roll,n:x.name,source:'teacher-result-import',createdAt:new Date().toISOString()});writeMark(a,id,x.mark,x.roll,fk)}
+  p.review.forEach(x=>d.review.push({...x,id:'R'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),at:new Date().toISOString(),fileId:fk}));
+  d.importedMarkFiles.push(fk);save();draw();
+  say(`${p.direct.length+p.add.length}টি নম্বর যোগ হয়েছে (নতুন শিক্ষার্থী ${p.add.length} জন), অপরিবর্তিত ${p.same}টি, রিভিউতে ${p.review.length}টি।`);return true;
+ }
+ window.applyTeacherPack=applyPack;
+ document.addEventListener('change',async e=>{if(e.target.id!=='marks-in'||!e.target.files?.[0])return;const box=$('marks-preview');pending=null;try{
+  const pack=JSON.parse(await e.target.files[0].text());if(pack.format!=='madrasa-teacher-marks'||pack.version!==1||!pack.assignmentId||!Array.isArray(pack.marks))throw Error('ফাইলের ধরন সঠিক নয়।');
+  if((d.importedMarkFiles||[]).includes(keyOf(pack)))throw Error('এই ফাইলটি আগে গ্রহণ করা হয়েছে।');
+  let a=assignments().find(x=>x.assignmentId===pack.assignmentId),why='';
+  if(!a)why='এই ফাইলের দায়িত্ব অ্যাপে পাওয়া যায়নি';
+  else if(String(pack.teacherIndex)!==String(a.teacherIndex)||String(pack.teacherName||'')!==String(a.teacherName)||pack.exam!==a.exam||canon(pack.className)!==canon(a.className)||Number(pack.subjectIndex)!==Number(a.subjectIndex)||Number(pack.fullMark)!==Number(a.fullMark))why='ফাইলের শিক্ষক/শ্রেণি/বিষয়/পরীক্ষা/পূর্ণমান দায়িত্বের সঙ্গে মিলছে না';
+  if(why){const sub=subs(canon(pack.className))[Number(pack.subjectIndex)];if(!sub||!pack.exam||!(Number(pack.fullMark)>0))throw Error(why+'; ফাইলে শ্রেণি বা বিষয়ও সঠিক নেই।');
+   pending={pack,why};box.innerHTML=`<p class="bad">${esc2(why)}।</p><p>${esc2(pack.teacherName)} · ${esc2(canon(pack.className))} · ${esc2(sub)} · ${esc2(pack.exam)}</p><button data-hold>প্রধান শিক্ষকের রিভিউতে রাখুন</button> <button data-cancel>বাতিল</button>`;return}
+  const p=plan(pack,a);pending={pack,a};
+  box.innerHTML=`<h3>ফাইল যাচাইয়ের ফল</h3><p>${esc2(a.teacherName)} · ${esc2(canon(a.className))} · ${esc2(a.subject)} · ${esc2(a.exam)} · পূর্ণমান ${a.fullMark}</p><p>সরাসরি যোগ হবে: ${p.direct.length+p.add.length} · অপরিবর্তিত: ${p.same} · রিভিউতে যাবে: ${p.review.length}</p>${p.review.length?`<ul>${p.review.map(x=>`<li class="bad">রোল ${esc2(x.roll)}: ${esc2(x.reason)}</li>`).join('')}</ul>`:''}<button data-apply>নম্বর গ্রহণ করুন</button> <button data-cancel>বাতিল</button>`;
+ }catch(err){box.innerHTML=`<p class="bad">ফাইল গ্রহণ করা যায়নি: ${esc2(err.message||'অজানা ত্রুটি')}</p>`;}});
+ document.addEventListener('click',e=>{const t=e.target.closest('button')?.dataset||{};
+  const reset=()=>{pending=null;if($('marks-preview'))$('marks-preview').innerHTML='';if($('marks-in'))$('marks-in').value=''};
+  if('cancel'in t)reset();
+  if('apply'in t&&pending?.a){const {pack,a}=pending;pending=null;applyPack(pack,a)}
+  if('hold'in t&&pending?.why){const {pack,why}=pending;d.review??=[];if(d.review.some(r=>r.type==='file'&&keyOf(r.pack)===keyOf(pack))){say('এই ফাইলটি আগে থেকেই রিভিউতে আছে।');return}
+   d.review.push({id:'R'+Date.now().toString(36),type:'file',reason:why,pack,at:new Date().toISOString()});reset();save();draw();say('ফাইলটি রিভিউতে রাখা হয়েছে।')}
+ });
+ // add entry point to navigation after every redraw
+ // এই মডিউলটি পরীক্ষা/ফলাফল মেনুতে 'শিক্ষক নম্বর ফাইল' নামে দেখানো হয়।
+})();
+</script>
+
+
+<style id="universal-print-styles">
+#print-actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0;padding:.8rem;border:1px solid var(--acc);border-radius:10px;background:var(--card)}
+#print-actions button{min-height:44px;padding:.55rem .9rem;font-weight:700}
+#print-actions [data-export-pdf]{background:var(--acc);color:var(--on)}
+#print-actions small{flex-basis:100%;display:block;opacity:.8}
+.print-heading{display:none}
+@page{size:A4 portrait;margin:8mm}
+@page sk-landscape{size:A4 landscape;margin:8mm}
+body.print-landscape{page:sk-landscape}
+@media print{
+  html,body{background:#fff!important;color:#000!important;width:auto!important;min-height:0!important;margin:0!important;padding:0!important;color-scheme:light!important}
+  body{font-size:9pt!important;line-height:1.22!important}
+  #view{break-inside:auto!important;page-break-inside:auto!important}
+  #view p,#view li{orphans:2;widows:2}
+  #view table{font-size:7.5pt!important}
+  #view th,#view td{padding:1.8px 2.4px!important;line-height:1.15!important}
+  main{width:auto!important;max-width:none!important;margin:0!important;padding:0!important}
+  h1,nav,.appbar,.find,.tiles,.back,#msg,#print-actions,.row button,button,[type=file],summary{display:none!important}
+  #view{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;zoom:var(--sk-print-zoom,1)}
+  #view .print-heading{display:block!important;text-align:center!important;margin:0 0 5mm!important;padding:0 0 2mm!important;border-bottom:1.5pt double #111!important;color:#000!important;break-after:avoid-page}
+  #view .print-heading h2{font-size:15pt!important;margin:0 0 1.5mm!important;color:#000!important}
+  #view .print-heading h3{font-size:11pt!important;margin:0!important;color:#000!important}
+  #view .wrap{overflow:visible!important;max-width:none!important;width:100%!important}
+  #view table{width:100%!important;border-collapse:collapse!important;background:#fff!important;color:#000!important;font-size:8pt!important;table-layout:auto!important}
+  #view th,#view td{border:1px solid #555!important;padding:2.5px 3px!important;color:#000!important;background:#fff!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  #view thead{display:table-header-group!important}
+  #view tfoot{display:table-footer-group!important}
+  #view tr{break-inside:avoid!important;page-break-inside:avoid!important}
+  #view .doc{background:#fff!important;color:#000!important;border-color:#555!important;box-shadow:none!important;break-inside:auto!important;overflow:visible!important}
+  #view .doc.cert{break-inside:avoid-page!important;page-break-inside:avoid!important}
+  #view input:not([type=checkbox]):not([type=radio]),#view select,#view textarea{color:#000!important;background:#fff!important;border:0!important;border-bottom:1px solid #777!important;border-radius:0!important;box-shadow:none!important;padding:0!important;font:inherit!important;appearance:none!important;-webkit-appearance:none!important}
+  #view input[type=checkbox]{accent-color:#000!important}
+  #view label{color:#000!important}
+  #view img{max-width:100%!important}
+  #view .idcards{break-inside:auto!important}
+  #view .idc{break-inside:avoid!important;page-break-inside:avoid!important}
+  #view h2,#view h3,#view h4{break-after:avoid-page!important}
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
+</style>
+<script id="universal-print-controller">
+(()=>{
+  const oldDraw=draw;
+  const excluded=new Set([4,14]); // ব্যাকআপ ও প্রতিষ্ঠানের সেটিংস পৃষ্ঠা
+  let cleanupTimer=null,previousTitle='';
+  const titleFor=()=>{
+    const h=$('view')?.querySelector('.doc.cert')?($('view').querySelector('.doc.cert h3')||{textContent:'চিঠি'}):$('view')?.querySelector('h2,h3');
+    const t=(h?.textContent||TABS[tab]||'রিপোর্ট').trim().replace(/\s+/g,' ');
+    return t.slice(0,90)||'রিপোর্ট';
+  };
+  function addPrintControls(){
+    const v=$('view'); if(!v||excluded.has(tab)||!v.textContent.trim())return;
+    v.querySelectorAll('[data-xprint],[data-pdfsheet]').forEach(b=>{const row=b.closest('.row');b.remove();if(row&&!row.querySelector('input,select,button,textarea'))row.remove()});
+    v.querySelectorAll('[data-printrow]').forEach(x=>x.remove());
+    if(v.querySelector('#print-actions'))return;
+    v.insertAdjacentHTML('beforeend',`<section id="print-actions" aria-label="PDF ও প্রিন্ট">
+      <button type="button" data-export-pdf>📄 PDF তৈরি / সংরক্ষণ</button>
+      <button type="button" data-direct-print>🖨️ সরাসরি প্রিন্ট</button>
+    </section>`);
+  }
+  draw=()=>{oldDraw();addPrintControls()};
+  function isWide(v){return tab===2||tab===9||[...v.querySelectorAll('table')].some(t=>(t.rows[0]?.cells.length||0)>7)}
+  function prepare(mode){
+    const v=$('view');if(!v)return null;
+    if(cleanupTimer)clearTimeout(cleanupTimer);
+    document.querySelectorAll('#view .print-heading').forEach(x=>x.remove());
+    const heading=`<header class="print-heading"><h2>${esc(d.inst||$('inst')?.value||'কারখানা দারুল ইসলাম আলিম মাদ্রাসা')}</h2><h3>${esc(titleFor())}</h3><small>প্রস্তুতের তারিখ: ${esc(new Date().toLocaleString('bn-BD'))}</small></header>`;
+    if(v.querySelector('.doc.cert'))window.issueMemo?.();
+    if(!v.querySelector('.idc,.doc.cert'))v.insertAdjacentHTML('afterbegin',heading);
+    previousTitle=document.title;document.title=`${d.inst||'মাদ্রাসা'} - ${titleFor()}`;
+    const wide=isWide(v);document.body.classList.toggle('print-landscape',wide);
+    document.body.dataset.printMode=mode;
+    // A4-এর মুদ্রণযোগ্য উচ্চতার মধ্যে এলে এক পাতায় সংকুচিত; খুব বেশি ছোট হয়ে গেলে স্বাভাবিক মাপে একাধিক পৃষ্ঠা।
+    v.style.setProperty('--sk-print-zoom','1');
+    const actionPanel=v.querySelector('#print-actions');if(actionPanel)actionPanel.style.display='none';
+    const maxHeight=(wide?194:281)*96/25.4;
+    // Print heading-সহ রিপোর্টের প্রকৃত content height; action panel ইতোমধ্যে লুকানো।
+    const contentHeight=Math.max(v.scrollHeight,v.getBoundingClientRect().height);
+    const zoom=Math.min(1,(maxHeight-8)/Math.max(1,contentHeight));
+    if(zoom>=0.58)v.style.setProperty('--sk-print-zoom',String(Math.max(.58,zoom*.985)));
+    // এক পাতায় ধরানোর জন্য আগে পূর্ণ মাপ, তারপর প্রয়োজনমতো ছোট স্কেল; ৫৮%-এর নিচে গেলে বহু-পৃষ্ঠা।
+    return {v,wide,zoom};
+  }
+  function cleanup(){
+    const v=$('view');if(v){v.style.removeProperty('--sk-print-zoom');const a=v.querySelector('#print-actions');if(a)a.style.display='';}
+    document.body.classList.remove('print-landscape');delete document.body.dataset.printMode;
+    document.querySelectorAll('#view .print-heading').forEach(x=>x.remove());
+    if(previousTitle)document.title=previousTitle;
+  }
+  function run(mode){
+    const prep=prepare(mode);if(!prep)return;
+    const filename=`${(d.inst||'মাদ্রাসা').replace(/[\\/:*?"<>|]/g,'-')}-${titleFor().replace(/[\\/:*?"<>|]/g,'-')}.pdf`;
+    const payload={html:'<!doctype html>'+document.documentElement.outerHTML,filename,pageSize:'A4',orientation:prep.wide?'landscape':'portrait',mode,fitOnePage:true,allowMultiplePages:true};
+    const native=window.SchoolKhataNative;
+    try{
+      if(mode==='pdf'&&native&&typeof native.savePdf==='function'){
+        native.savePdf(JSON.stringify(payload));say('অ্যাপের PDF তৈরির ব্যবস্থা চালু হয়েছে।');
+        cleanupTimer=setTimeout(cleanup,1200);return;
+      }
+      if(mode==='print'&&native&&typeof native.printHtml==='function'){
+        native.printHtml(JSON.stringify(payload));say('অ্যাপের প্রিন্ট ব্যবস্থা চালু হয়েছে।');
+        cleanupTimer=setTimeout(cleanup,1200);return;
+      }
+      say(mode==='pdf'?'PDF সংরক্ষণের জন্য প্রিন্ট প্রিভিউ খুলছে…':'প্রিন্ট প্রিভিউ খুলছে…');
+      window.print();
+      cleanupTimer=setTimeout(cleanup,1800);
+    }catch(err){cleanup();say('এই অ্যাপে প্রিন্ট/PDF সেবা যুক্ত নেই। ব্রাউজারে খুলে চেষ্টা করুন।')}
+  }
+  window.addEventListener('afterprint',cleanup);
+  document.addEventListener('click',e=>{
+    const pdf=e.target.closest('[data-export-pdf]');const pr=e.target.closest('[data-direct-print]');
+    if(!pdf&&!pr)return;e.preventDefault();run(pdf?'pdf':'print');
+  },true);
+  draw();
+})();
+</script>
+
+
+
+<style id="teacher-general-form-styles">
+#teacher-info-form{background:#fff;color:#111;max-width:850px;margin:8px auto;padding:10px;border:1px solid #777;font-family:Arial,'Noto Sans Bengali',sans-serif}
+#teacher-info-form .tif-head{text-align:center;line-height:1.15;margin-bottom:5px}
+#teacher-info-form .tif-head h2{font-size:13pt;margin:0 0 2px}
+#teacher-info-form .tif-head h3{font-size:11pt;margin:5px 0 2px;border-top:1px solid #333;padding-top:4px}
+#teacher-info-form .tif-head div{font-size:7.5pt}
+#teacher-info-form .tif-person{font-weight:700;font-size:8pt;margin:4px 0}
+#teacher-info-form table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.5pt;line-height:1.1}
+#teacher-info-form th,#teacher-info-form td{border:1px solid #444;padding:2px 4px;vertical-align:middle}
+#teacher-info-form th{width:34%;text-align:left;background:#f2f2f2}
+#teacher-info-form input{width:100%;border:0;border-bottom:1px dotted #888;background:transparent;color:#111;padding:1px;font:inherit;outline:none}
+#teacher-info-form .tif-sign{display:flex;justify-content:space-between;margin:17px 15px 3px;font-size:7.5pt}
+#teacher-info-form .tif-sign span{border-top:1px solid #333;padding:3px 8px 0}
+#teacher-general-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#teacher-general-toolbar button{min-height:40px;padding:7px 12px}
+@page teacherGeneralA4{size:A4 portrait;margin:5mm}
+@media print{
+ body.teacher-general-printing{page:teacherGeneralA4!important;background:#fff!important;color:#000!important}
+ body.teacher-general-printing #view{display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;zoom:1!important}
+ body.teacher-general-printing #view>*:not(#teacher-info-form):not(#teacher-general-toolbar){display:none!important}
+ body.teacher-general-printing #teacher-general-toolbar{display:none!important}
+ body.teacher-general-printing #teacher-info-form{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;zoom:1!important}
+ body.teacher-general-printing #teacher-info-form table{font-size:7pt!important}
+ body.teacher-general-printing #teacher-info-form th,body.teacher-general-printing #teacher-info-form td{padding:1.3px 2px!important}
+ body.teacher-general-printing #teacher-info-form .tif-sign{margin-top:12px!important}
+ body.teacher-general-printing #teacher-info-form input{border:0!important}
+}
+</style>
+
+<style id="eft-form-styles">
+#eft-choice{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0;padding:12px;border:1px solid var(--line,var(--acc));border-radius:10px;background:var(--card)}
+#eft-choice button,#eft-toolbar button{min-height:42px;padding:8px 12px;font-weight:700}
+#eft-form{background:#fff;color:#111;padding:10px;max-width:900px;margin:10px auto;border:1px solid #777;font-family:Arial,'Noto Sans Bengali',sans-serif}
+#eft-form .eft-head{text-align:center;line-height:1.2;margin-bottom:5px}
+#eft-form .eft-head .inst{font-size:11pt;font-weight:700}
+#eft-form .eft-head .contact{font-size:8pt;margin-top:2px}
+#eft-form .eft-head h2{font-size:10pt;margin:5px 0 2px}
+#eft-form .eft-head .sub{font-size:7.5pt}
+#eft-form table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:7.4pt;line-height:1.12}
+#eft-form th,#eft-form td{border:1px solid #333;padding:2px 3px;vertical-align:middle;color:#111}
+#eft-form th{font-weight:700;text-align:center;background:#eee}
+#eft-form .serial{width:7%;text-align:center}
+#eft-form .desc{width:57%}
+#eft-form .value{width:36%}
+#eft-form .hint{font-size:6.5pt;line-height:1.08}
+#eft-form input{width:100%;min-width:0;border:0;border-bottom:1px dotted #777;background:transparent;color:#111;padding:1px;font:inherit;outline:none}
+#eft-form .section td{font-weight:700;background:#f1f1f1}
+#eft-form .eft-cert{font-size:7.2pt;padding:4px;border:1px solid #333;margin-top:4px}
+#eft-form .eft-sign{display:flex;justify-content:space-between;margin:18px 12px 5px;font-size:7.3pt}
+#eft-form .eft-sign span{border-top:1px solid #333;padding:3px 10px 0}
+#eft-form .eft-foot{font-size:6.5pt;line-height:1.15;margin-top:4px}
+#eft-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+@page eftA4{size:A4 portrait;margin:5mm}
+@media print{
+  body{page:eftA4!important}
+  body.eft-printing{background:#fff!important;color:#000!important}
+  body.eft-printing #view{display:block!important;width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;zoom:1!important}
+  body.eft-printing #view>*:not(#eft-form):not(#eft-toolbar){display:none!important}
+  body.eft-printing #eft-toolbar{display:none!important}
+  body.eft-printing #eft-form{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;zoom:1!important}
+  body.eft-printing #eft-form table{font-size:7pt!important}
+  body.eft-printing #eft-form th,body.eft-printing #eft-form td{padding:1.3px 2px!important}
+  body.eft-printing #eft-form .eft-head{margin-bottom:3px!important}
+  body.eft-printing #eft-form .eft-sign{margin-top:13px!important}
+  body.eft-printing #eft-form input{border:0!important}
+  body.eft-printing #eft-form .eft-head h2{font-size:9.5pt!important}
+}
+</style>
+<script id="eft-teacher-form-module">
+(()=>{
+ const teacherTab=TABS.indexOf('শিক্ষক তথ্য');
+ let formMode=false, currentTeacherIndex=0;
+ const fields=[
+  ['idx','ইনডেক্স নং (ইংরেজিতে): (এমপিও শিট অনুসারে Prefix-সহ)','index'],
+  ['nameEn','আবেদনকারীর নাম-ইংরেজিতে:','text'],
+  ['nameBn','আবেদনকারীর নাম-বাংলায়:','text'],
+  ['fatherEn','পিতার নাম-ইংরেজিতে:','text'],
+  ['fatherBn','পিতার নাম-বাংলায়:','text'],
+  ['motherEn','মাতার নাম-ইংরেজিতে:','text'],
+  ['motherBn','মাতার নাম-বাংলায়:','text'],
+  ['dob','জন্মতারিখ (ইংরেজিতে): DD/MM/YYYY (এমপিও কপি, জাতীয় পরিচয়পত্র ও দাখিল/সমমান সনদের জন্মতারিখ একই হতে হবে)','date'],
+  ['nid','জাতীয় পরিচয়পত্র নম্বর (ইংরেজিতে): (১০ ডিজিট/ ১৭ ডিজিট)','nid'],
+  ['mobile','মোবাইল নম্বর (ইংরেজিতে): নিজ জাতীয় পরিচয়পত্র দ্বারা নিবন্ধিত হতে হবে।','phone'],
+  ['post','পদবী (ইংরেজিতে):','text'],
+  ['subject','বিষয় (না থাকলে “Null” লিখিতে হবে) (ইংরেজিতে):','text'],
+  ['salaryCode','বেতন কোড (ইংরেজিতে):','text'],
+  ['join','যোগদানের তারিখ (ইংরেজিতে): DD/MM/YYYY','date'],
+  ['mpo','১ম এমপিওর তারিখ (ইংরেজিতে): DD/MM/YYYY','date'],
+  ['bank','ব্যাংকের নাম (বর্তমানে যে ব্যাংক হতে এমপিও উত্তোলন করা হয়):','text'],
+  ['branch','শাখার নাম (যে শাখায় প্রতিষ্ঠানের বেতন হয়):','text'],
+  ['accountName','ব্যাংক হিসাবের নাম (ইংরেজিতে, জাতীয় পরিচয়পত্র অনুযায়ী):','text'],
+  ['account','ডিজিটাল ব্যাংক একাউন্ট নম্বর (ইংরেজিতে):','text'],
+  ['routing','শাখার রাউটিং নম্বর (ইংরেজিতে):','text']
+ ];
+ const val=x=>String(x??'');
+ const escv=x=>typeof esc==='function'?esc(val(x)):val(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function selectedTeacher(){
+   const a=d.mod?.tinfo||[], selEl=$('tsel'), i=selEl?Number(selEl.value):0;
+   return a[i]||{};
+ }
+ function defaults(){
+   const t=selectedTeacher();
+   return {idx:t.idx||'',nameBn:t.name||'',dob:t.dob||'',mobile:t.mob||'',post:t.post||'',join:t.join||'',mpo:t.mpo||'',account:t.acc||''};
+ }
+ function row(f,i){
+   const [key,label,type]=f, hint=key==='dob'?'DD/MM/YYYY':key==='nid'?'১৩ ডিজিট হলে জন্মসালের ৪ ডিজিট আগে যুক্ত করে ১৭ ডিজিট লিখুন।':key==='mobile'?'নিজ জাতীয় পরিচয়পত্র দ্বারা নিবন্ধিত নম্বর।':'';
+   return `<tr><td class="serial">${typeof i==='number'?i+1:i}</td><td class="desc">${escv(label)}${hint?`<div class="hint">${escv(hint)}</div>`:''}</td><td class="value"><input data-eft="${key}" type="text" inputmode="${type==='phone'||type==='nid'?'numeric':'text'}" aria-label="${escv(label)}"></td></tr>`;
+ }
+
+ const generalFields=[
+  ['idx','ইনডেক্স নম্বর'],['name','শিক্ষকের নাম'],['post','পদবি'],['g','লিঙ্গ'],
+  ['mob','মোবাইল নম্বর'],['dob','জন্মতারিখ'],['qual','শিক্ষাগত যোগ্যতা'],
+  ['join','বর্তমান প্রতিষ্ঠানে যোগদানের তারিখ'],['mpo','প্রথম এমপিওর তারিখ'],
+  ['pjoin','পূর্ববর্তী প্রতিষ্ঠানে যোগদানের তারিখ'],['pmpo','পূর্ববর্তী প্রতিষ্ঠানে প্রথম এমপিওর তারিখ'],
+  ['acc','ব্যাংক হিসাব নম্বর'],['basic','মূল বেতন'],['house','বাড়ি ভাড়া'],
+  ['med','চিকিৎসা ভাতা'],['total','মোট বেতন'],['inc','প্রণোদনা'],
+  ['wel','কল্যাণ ট্রাস্ট'],['ret','অবসর ভাতা'],['net','সর্বমোট প্রাপ্য'],['note','মন্তব্য']
+ ];
+ function generalPrint(mode){
+   const form=$('teacher-info-form');if(!form)return;
+   document.body.classList.add('teacher-general-printing');
+   const oldTitle=document.title;document.title=(d.inst||'মাদ্রাসা')+' - শিক্ষক তথ্য ফর্ম';
+   const payload={html:'<!doctype html>'+document.documentElement.outerHTML,filename:'শিক্ষক-তথ্য-ফর্ম.pdf',pageSize:'A4',orientation:'portrait',mode,fitOnePage:true,allowMultiplePages:false};
+   const native=window.SchoolKhataNative;
+   try{
+    if(mode==='pdf'&&native&&typeof native.savePdf==='function')native.savePdf(JSON.stringify(payload));
+    else if(mode==='print'&&native&&typeof native.printHtml==='function')native.printHtml(JSON.stringify(payload));
+    else window.print();
+   }catch(e){window.print()}
+   const clean=()=>{document.body.classList.remove('teacher-general-printing');document.title=oldTitle;window.removeEventListener('afterprint',clean)};
+   window.addEventListener('afterprint',clean);setTimeout(clean,2500);
+ }
+ function renderGeneral(){
+   formMode=true;
+   const a=d.mod?.tinfo||[], index=$('tsel')?Number($('tsel').value):0, t=a[index]||{}; currentTeacherIndex=index;
+   $('view').innerHTML=`<div class="eft-toolbar" id="teacher-general-toolbar">
+    <button type="button" data-eft-back>← শিক্ষক তথ্যে ফিরুন</button>
+    <button type="button" data-general-save>তথ্য সংরক্ষণ</button>
+    <button type="button" data-general-pdf>PDF সংরক্ষণ</button>
+    <button type="button" data-general-print>সরাসরি প্রিন্ট</button>
+   </div>
+   <section id="teacher-info-form">
+    <header class="tif-head">
+     <h2>${escv(d.inst||'কারখানা দারুল ইসলাম আলিম মাদ্রাসা')}</h2>
+     <div>EIIN: ${escv(d.info?.eiin||'')} · প্রতিষ্ঠান কোড: ${escv(d.info?.code||'')}</div>
+     <div>${escv(d.info?.addr||'')}</div>
+     <h3>শিক্ষক তথ্য ফর্ম</h3>
+    </header>
+    <div class="tif-person">শিক্ষকের তথ্য ${t.name?'— '+escv(t.name):''}</div>
+    <table><tbody>${generalFields.map(([k,label])=>`<tr><th>${escv(label)}</th><td><input type="text" data-tgen="${k}" value="${escv(t[k]||'')}"></td></tr>`).join('')}</tbody></table>
+    <div class="tif-sign"><span>শিক্ষকের স্বাক্ষর</span><span>প্রতিষ্ঠান প্রধানের স্বাক্ষর ও সিল</span></div>
+   </section>`;
+ }
+ function render(mode){
+   formMode=true;
+   const vals=defaults();
+   $('view').innerHTML=`<div id="eft-toolbar"><button type="button" data-eft-back>← শিক্ষক তথ্যতে ফিরুন</button><button type="button" data-eft-print>PDF সংরক্ষণ</button><button type="button" data-eft-paper>সরাসরি প্রিন্ট</button></div>
+   <section id="eft-form">
+    <header class="eft-head"><div class="inst">${escv(d.inst||'কারখানা দারুল ইসলাম আলিম মাদ্রাসা')} — EIIN: ${escv(d.info?.eiin||'102048')}</div><div class="contact">অধ্যক্ষ/সুপারের মোবাইল: ${escv(d.info?.headMob||'')}</div>
+    <h2>মাদ্রাসা শিক্ষা অধিদপ্তরের অধীনস্ত এমপিওভুক্ত জনবলের বেতন-ভাতা EFT-এর মাধ্যমে প্রেরণের জন্য</h2><b>শিক্ষক/কর্মচারীর প্রয়োজনীয় তথ্য সংগ্রহ ফরম</b><div class="sub">(প্রত্যেকের জন্য পৃথক পৃথক ফরম পূরণ করতে হবে)</div></header>
+    <table><colgroup><col style="width:7%"><col style="width:57%"><col style="width:36%"></colgroup><thead><tr><th>ক্রম</th><th>বিবরণ</th><th>তথ্য</th></tr></thead><tbody>
+    ${row(fields[0],'1.0')}<tr class="section"><td class="serial">2.0</td><td colspan="2">(সকল তথ্য জাতীয় পরিচয়পত্র অনুসারে দিতে হবে)</td></tr>
+    ${fields.slice(1,7).map(f=>row(f,'')).join('')}
+    ${row(fields[7],'3.0')}${row(fields[8],'4.0')}${row(fields[9],'5.0')}
+    ${fields.slice(10,15).map((f,i)=>row(f,(i+6)+'.0')).join('')}
+    <tr class="section"><td class="serial">11.0</td><td colspan="2">ব্যাংকের তথ্যাদি (ইংরেজিতে)</td></tr>
+    ${fields.slice(15).map((f,i)=>row(f,['(ক)','(খ)','(গ)','(ঘ)','(ঙ)'][i])).join('')}
+    </tbody></table>
+    <div class="eft-cert">এই মর্মে প্রত্যয়ন করছি যে, উক্ত তথ্য আবেদনকারী কর্তৃক পূরণকৃত এবং তথ্য সঠিক আছে।</div>
+    <div class="eft-sign"><span>আবেদনকারীর স্বাক্ষর</span><span>প্রতিষ্ঠান প্রধানের স্বাক্ষর</span></div>
+    <div class="eft-foot">(সংযুক্তি: জাতীয় পরিচয়পত্রের ফটোকপি, প্রথম ও সর্বশেষ এমপিও কপি, ব্যাংক চেক বইয়ের প্রথম পাতার (কাভার পেজ) ফটোকপি)। নামের ক্ষেত্রে জাতীয় পরিচয়পত্র ও দাখিল/সমমান সনদের নাম একই হতে হবে (ইংরেজিতে)। জন্মতারিখ এমপিও কপি, জাতীয় পরিচয়পত্র ও দাখিল/সমমান সনদে একই হতে হবে।</div>
+   </section>`;
+   Object.entries(vals).forEach(([k,v])=>{const el=$('view').querySelector(`[data-eft="${k}"]`);if(el)el.value=v});
+   if(mode==='pdf')printForm('pdf');
+ }
+ function printForm(mode){
+   const form=$('eft-form');if(!form)return;
+   document.body.classList.add('eft-printing');
+   const oldTitle=document.title;document.title=(d.inst||'মাদ্রাসা')+' - শিক্ষক তথ্য EFT ফর্ম';
+   const native=window.SchoolKhataNative;
+   const payload={html:'<!doctype html>'+document.documentElement.outerHTML,filename:'শিক্ষক-তথ্য-EFT-ফর্ম.pdf',pageSize:'A4',orientation:'portrait',mode,fitOnePage:true,allowMultiplePages:false};
+   try{
+     if(mode==='pdf'&&native&&typeof native.savePdf==='function'){native.savePdf(JSON.stringify(payload));}
+     else if(mode==='print'&&native&&typeof native.printHtml==='function'){native.printHtml(JSON.stringify(payload));}
+     else window.print();
+   }catch(e){window.print()}
+   const clean=()=>{document.body.classList.remove('eft-printing');document.title=oldTitle;window.removeEventListener('afterprint',clean)};
+   window.addEventListener('afterprint',clean);
+   setTimeout(clean,2500);
+ }
+ const oldDraw=draw;
+ draw=()=>{oldDraw();if(tab!==teacherTab){formMode=false;return;}if(formMode)return;
+   const v=$('view');if(!v||v.querySelector('#eft-choice'))return;
+   v.insertAdjacentHTML('afterbegin',`<section id="eft-choice"><b style="width:100%">শিক্ষক তথ্য ফর্ম নির্বাচন</b><button type="button" data-eft-open>📝 শিক্ষক তথ্য ফর্ম</button><button type="button" data-eft-pdf>📄 শিক্ষক তথ্য ফর্ম EFT</button></section>`);
+ };
+ document.addEventListener('click',e=>{
+   if(e.target.closest('[data-eft-open]')){renderGeneral();return}
+   if(e.target.closest('[data-eft-pdf]')){render('form');return}
+   if(e.target.closest('[data-general-save]')){
+     const a=d.mod?.tinfo||[], index=currentTeacherIndex, r={...(a[index]||{})};
+     document.querySelectorAll('[data-tgen]').forEach(el=>r[el.dataset.tgen]=el.value.trim());
+     if(!r.name){say('শিক্ষকের নাম লিখুন।');return}
+     (d.mod.tinfo??=[])[index]=r;
+     const old=d.t.find(x=>x.n===(a[index]?.name||r.name));if(old){old.n=r.name;old.d=r.post||'';old.p=r.mob||old.p||''}
+     save();say('শিক্ষক তথ্য সংরক্ষণ হয়েছে।');return;
+   }
+   if(e.target.closest('[data-general-pdf]')){generalPrint('pdf');return}
+   if(e.target.closest('[data-general-print]')){generalPrint('print');return}
+   if(e.target.closest('[data-eft-back]')){formMode=false;draw();return}
+   if(e.target.closest('[data-eft-print]')){printForm('pdf');return}
+   if(e.target.closest('[data-eft-paper]')){printForm('print');return}
+ });
+})();
+</script>
+
+<script id="school-khata-ai-import-v11">
+(()=>{
+ const TAB=TABS.length;TABS.push('AI/OCR থেকে তথ্য আমদানি');$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${TAB}">📥 AI/OCR থেকে তথ্য আমদানি</button>`);const FORMAT='school-khata-ai-import';
+ const studentFields=['name','class','roll','father_name','mother_name','date_of_birth','mobile','address','gender','religion'];
+ const teacherFields=['idx','name','post','g','mob','dob','qual','join','mpo','pjoin','pmpo','acc','basic','house','med','total','inc','wel','ret','net','note'];
+ const labels={name:'নাম',class:'শ্রেণি',roll:'রোল',father_name:'পিতার নাম',mother_name:'মাতার নাম',date_of_birth:'জন্মতারিখ',mobile:'মোবাইল',address:'ঠিকানা',gender:'লিঙ্গ',religion:'ধর্ম',idx:'ইনডেক্স',post:'পদবি',mob:'মোবাইল',dob:'জন্মতারিখ',qual:'যোগ্যতা',join:'যোগদান',mpo:'এমপিও',acc:'ব্যাংক হিসাব',basic:'মূল বেতন',note:'মন্তব্য'};
+ const prompt=`তুমি School Khata V11-এর OCR তথ্য প্রস্তুতকারী। ছবির দৃশ্যমান তথ্য পড়বে এবং কেবল বৈধ JSON দেবে; Markdown বা অতিরিক্ত লেখা নয়। শীর্ষ পর্যায়ে format="${FORMAT}", version=1, module="students" অথবা "teachers" অথবা "eft", institution="কারখানা দারুল ইসলাম আলিম মাদ্রাসা", records=[] থাকবে। শিক্ষার্থীর প্রতিটি রেকর্ডে name,class,roll,father_name,mother_name,date_of_birth,mobile,address,gender,religion ব্যবহার করবে। শিক্ষক/EFT রেকর্ডে idx,name,post,g,mob,dob,qual,join,mpo,pjoin,pmpo,acc,basic,house,med,total,inc,wel,ret,net,note ব্যবহার করবে। অজানা তথ্য খালি string হবে; অনুমান করবে না। অস্পষ্ট লেখা note-এ উল্লেখ করবে। রোল, ইনডেক্স, মোবাইল ও ব্যাংক হিসাব string হবে এবং শুরুর শূন্য রাখবে। একই ব্যক্তি পুনরাবৃত্তি করবে না। JSON parse-যোগ্য হবে; trailing comma বা comment থাকবে না। ছবির তথ্য দিয়ে উপযুক্ত module বেছে JSON তৈরি করো।`;
+ const templates={students:{format:FORMAT,version:1,module:'students',institution:'কারখানা দারুল ইসলাম আলিম মাদ্রাসা',records:[{name:'মোঃ আব্দুল্লাহ',class:'আলিম প্রথম বর্ষ',roll:'১০১',father_name:'মোঃ রহিম',mother_name:'আয়েশা বেগম',date_of_birth:'2010-05-12',mobile:'',address:'পটুয়াখালী',gender:'পুরুষ',religion:'ইসলাম'}]},teachers:{format:FORMAT,version:1,module:'teachers',institution:'কারখানা দারুল ইসলাম আলিম মাদ্রাসা',records:[{idx:'T-001',name:'নমুনা শিক্ষক',post:'সহকারী অধ্যাপক',g:'পুরুষ',mob:'',dob:'',qual:'',join:'',mpo:'',pjoin:'',pmpo:'',acc:'',basic:'',house:'',med:'',total:'',inc:'',wel:'',ret:'',net:'',note:''}]},eft:{format:FORMAT,version:1,module:'eft',institution:'কারখানা দারুল ইসলাম আলিম মাদ্রাসা',records:[{idx:'T-001',name:'নমুনা শিক্ষক',post:'সহকারী অধ্যাপক',g:'পুরুষ',mob:'',dob:'',qual:'',join:'',mpo:'',pjoin:'',pmpo:'',acc:'',basic:'',house:'',med:'',total:'',inc:'',wel:'',ret:'',net:'',note:''}]}};
+ const download=(data,name,type='application/json')=>{const blob=new Blob([type==='application/json'?JSON.stringify(data,null,2):data],{type}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)};
+ const esc2=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let staged=null;
+ const prev=draw;draw=()=>{prev();$('nav').insertAdjacentHTML('beforeend',`<button data-tab="${TAB}" class="${tab===TAB?'on':''}">📥 AI/OCR থেকে তথ্য আমদানি</button>`);if(tab!==TAB)return;$('view').innerHTML=`<h2>ChatGPT / OCR থেকে তথ্য আমদানি</h2><p>নির্দেশনা কপি করুন, ChatGPT-তে ছবি দিন, JSON ফাইল ডাউনলোড করে এখানে আপলোড করুন। সরাসরি ChatGPT সংযোগ লাগে না।</p><div class="doc"><h3>১. ChatGPT নির্দেশনা</h3><button data-copy-prompt>📋 নির্দেশনা কপি</button> <button data-dl-prompt>TXT ডাউনলোড</button><h3>২. JSON Template</h3><div class="row"><button data-template="students">শিক্ষার্থী</button><button data-template="teachers">শিক্ষক</button><button data-template="eft">EFT</button></div><h3>৩. JSON ফাইল Import</h3><label>মডিউল <select id="ai-module"><option value="students">শিক্ষার্থী</option><option value="teachers">শিক্ষক</option><option value="eft">EFT</option></select></label><p><input type="file" id="ai-json" accept=".json,application/json"></p><div id="ai-preview"></div></div><p class="bad">OCR ভুল হতে পারে। ব্যক্তিগত তথ্য বাইরের AI-তে পাঠানোর আগে প্রতিষ্ঠানের অনুমতি নিন। যাচাই না করে সংরক্ষণ করবেন না।</p>`;};
+ document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const q=b.dataset;if(q.tab!==undefined&&+q.tab===TAB){e.preventDefault();e.stopImmediatePropagation();tab=TAB;draw();return;}if('copyPrompt'in q){try{await navigator.clipboard.writeText(prompt);say('নির্দেশনা কপি হয়েছে।')}catch(_){say('কপি সম্ভব হয়নি; TXT ডাউনলোড করুন।')}}if('dlPrompt'in q)download(prompt,'SCHOOL_KHATA_V11_CHATGPT_OCR_INSTRUCTIONS.txt','text/plain;charset=utf-8');if(q.template)download(templates[q.template],`School-Khata-V11-${q.template}-template.json`);if('aiCancel'in q){staged=null;$('ai-preview').innerHTML='';}if('aiApply'in q&&staged){let added=0,updated=0,skipped=0;const {module,records}=staged;if(module==='students'){const seen=new Set();for(const x of records){const n=String(x.name||'').trim(),c=canon(x.class),r=String(x.roll||'').trim(),key=c.toLowerCase()+'|'+r.toLowerCase();if(!n||!c||!r||seen.has(key)||d.s.some(s=>String(s.c||'').trim().toLowerCase()===c.toLowerCase()&&String(s.r||'').trim().toLowerCase()===r.toLowerCase())){skipped++;continue;}seen.add(key);const details=Object.fromEntries(['father_name','mother_name','date_of_birth','mobile','address','gender','religion'].filter(k=>x[k]).map(k=>[k,String(x[k])]));d.s.push({id:'OCR'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),c,r,n,fa:details.father_name||'',ma:details.mother_name||'',mo:details.mobile||'',dob:details.date_of_birth||'',address:details.address||'',gender:details.gender||'',religion:details.religion||'',source:'chatgpt-ocr-import',createdAt:new Date().toISOString(),ocrDetails:details});added++;}}else{d.mod??={};d.mod.tinfo??=[];const list=d.mod.tinfo,seen=new Set();for(const x of records){const n=String(x.name||'').trim(),idx=String(x.idx||'').trim(),key=idx?'i:'+idx.toLowerCase():'n:'+n.toLowerCase();if(!n||seen.has(key)){skipped++;continue;}seen.add(key);const i=list.findIndex(y=>(idx&&String(y.idx||'').trim().toLowerCase()===idx.toLowerCase())||String(y.name||'').trim().toLowerCase()===n.toLowerCase());const clean=Object.fromEntries(Object.entries(x).filter(([k,v])=>teacherFields.includes(k)&&v!==''&&v!==null&&v!==undefined));if(i>=0){list[i]={...list[i],...clean};updated++;}else{list.push(clean);updated++;}const t=list[i>=0?i:list.length-1];if(!d.t.some(z=>z.n===t.name))d.t.push({n:t.name,d:t.post||'',p:t.mob||''});}}save();staged=null;$('ai-preview').innerHTML=`<div class="doc"><b>আমদানি সম্পন্ন</b><p>নতুন যোগ: ${added} · হালনাগাদ: ${updated} · বাদ: ${skipped}</p></div>`;say('AI/OCR তথ্য আমদানি সম্পন্ন।');draw();}},true);
+ document.addEventListener('change',async e=>{if(e.target.id!=='ai-json'||!e.target.files?.[0])return;const box=$('ai-preview');staged=null;try{const p=JSON.parse(await e.target.files[0].text()),module=$('ai-module').value;if(p.format!==FORMAT||p.version!==1||p.module!==module||!Array.isArray(p.records))throw Error('Format, Version বা Module মেলেনি। সঠিক Template ব্যবহার করুন।');const fields=module==='students'?studentFields:teacherFields,issues=[],valid=[];p.records.forEach((x,i)=>{if(!x||typeof x!=='object'||Array.isArray(x)){issues.push(`রেকর্ড ${i+1}: অবৈধ`);return;}const z={};fields.forEach(k=>{if(x[k]!==undefined&&x[k]!==null)z[k]=String(x[k]).trim();});if(!z.name||(module==='students'&&(!z.class||!z.roll))||(module==='eft'&&!z.idx)){issues.push(`রেকর্ড ${i+1}: প্রয়োজনীয় নাম/শ্রেণি/রোল/ইনডেক্স নেই`);return;}valid.push(z);});staged={module,records:valid};const cols=module==='students'?['name','class','roll','father_name','mobile']:['idx','name','post','mob','dob','basic','note'];box.innerHTML=`<h3>Import Preview</h3><p>প্রতিষ্ঠান: ${esc2(p.institution||'উল্লেখ নেই')} · মোট: ${p.records.length} · গ্রহণযোগ্য: ${valid.length} · সমস্যা: ${issues.length}</p>${issues.length?`<ul>${issues.map(x=>`<li class="bad">${esc2(x)}</li>`).join('')}</ul>`:''}<div class="wrap"><table><tr>${cols.map(k=>`<th>${esc2(labels[k]||k)}</th>`).join('')}</tr>${valid.slice(0,100).map(x=>`<tr>${cols.map(k=>`<td>${esc2(x[k]||'—')}</td>`).join('')}</tr>`).join('')}</table></div>${valid.length>100?`<p>প্রথম ১০০টি দেখানো হয়েছে; সব বৈধ রেকর্ড আমদানি হবে।</p>`:''}<p class="bad">একই শ্রেণি+রোলের শিক্ষার্থী পুনরায় যোগ হবে না। শিক্ষক/EFT-তে একই ইনডেক্স বা নাম থাকলে হালনাগাদ হবে।</p><button data-ai-apply ${valid.length?'':'disabled'}>যাচাই করা ${valid.length}টি রেকর্ড Import</button> <button data-ai-cancel>বাতিল</button>`;}catch(err){box.innerHTML=`<p class="bad">ফাইল গ্রহণ করা যায়নি: ${esc2(err.message||'অজানা সমস্যা')}</p>`;}});
+ draw(); // নতুন ট্যাবসহ প্রথমবারের মেনু ও ভিউ দেখাও
+})();
+</script>
+
+<script>
+(()=>{
+const yearTab=YEAR_TAB;
+const priorDraw=draw;
+const bnDigits='০১২৩৪৫৬৭৮৯';
+const escYear=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nextClass=c=>{
+ const raw=String(c||'').trim();
+ const m={'প্রথম':'দ্বিতীয়','দ্বিতীয়':'তৃতীয়','দ্বিতীয়':'তৃতীয়','তৃতীয়':'চতুর্থ','চতুর্থ':'পঞ্চম','পঞ্চম':'ষষ্ঠ','ষষ্ঠ':'সপ্তম','সপ্তম':'অষ্টম','অষ্টম':'নবম','নবম':'দশম','৬ষ্ঠ':'৭ম','৭ম':'৮ম','৮ম':'৯ম','৯ম':'১০ম','6ষ্ঠ':'7ম','7ম':'8ম','8ম':'9ম','9ম':'10ম'};
+ for(const [a,b] of Object.entries(m))if(raw.includes(a))return raw.replace(a,b);
+ const n=Number(num(raw));
+ if(Number.isFinite(n)&&n>=1&&n<12){return raw.replace(/[0-9০-৯]+/,String(n+1).replace(/\d/g,x=>bnDigits[+x]));}
+ return raw;
+};
+const yearDataKey=y=>'school-khata-year-data-'+y;
+const YEAR_META_KEY='school-khata-year-meta-v2';
+let yearMeta={};try{yearMeta=JSON.parse(localStorage.getItem(YEAR_META_KEY)||'{}')||{}}catch(e){yearMeta={}}
+const isArchived=y=>!!yearMeta[String(y)]?.archived;
+const setYearMeta=()=>localStorage.setItem(YEAR_META_KEY,JSON.stringify(yearMeta));
+const addYearLog=(y,action,detail='')=>{yearMeta[String(y)]??={archived:false,history:[]};yearMeta[String(y)].history??=[];yearMeta[String(y)].history.unshift({action,detail,at:new Date().toISOString()});yearMeta[String(y)].history=yearMeta[String(y)].history.slice(0,200);setYearMeta();};
+const persistCurrent=()=>{if(isArchived(activeAcademicYear))return;const snap=JSON.stringify(d);localStorage.setItem(KEY,snap);localStorage.setItem(yearDataKey(activeAcademicYear),snap);localStorage.setItem('school-khata-year-index',JSON.stringify(academicYearIndex));localStorage.setItem('school-khata-active-year',activeAcademicYear);};
+const yearMessage=t=>{const m=document.getElementById('msg');if(m)m.textContent=t;};
+function newYearData(source,year){
+ const x=JSON.parse(JSON.stringify(source));
+ // শিক্ষাবর্ষভিত্তিক রেকর্ড নতুন বছরে ফাঁকা হবে; শিক্ষার্থী পরিচিতি ও প্রতিষ্ঠানের সেটিংস থাকবে।
+ x.a={};x.m={};x.f={};x.x={};x.rt={};x.due={};x.oldMarks={};x.imp2=true;x.markImportHistory=[];x.importedMarkFiles=[];x.trash=[];x.mod=x.mod||{};x.mod.tatt={};x.teacherAssignments=[];x.review=[];x.reviewLog=[];x.fm={};x.promotion={fromYear:activeAcademicYear,toYear:year,createdAt:new Date().toISOString(),approved:false,proposals:[]};
+ x.academicYear=year;
+ x.s=(source.s||[]).map(z=>({...z}));
+ x.s.forEach(st=>{const r=result(st.id);const complete=!!r&&!r.inc;const passed=complete&&r.g>0;x.promotion.proposals.push({studentId:st.id,name:st.n,fromClass:st.c||'',toClass:passed?nextClass(st.c||''):st.c||'',roll:st.r,status:passed?'উত্তীর্ণ—প্রস্তাবিত':complete?'অনুত্তীর্ণ—পুনরায় একই শ্রেণি':'ফলাফল অসম্পূর্ণ—যাচাই প্রয়োজন',selected:passed,decision:passed?'উন্নীত':complete?'একই শ্রেণিতে':'যাচাই'});});
+ if(Number(year)<Number(activeAcademicYear))x.promotion=null;
+ return x;
+}
+// প্রস্তাবগুলো আগের শ্রেণি (fromClass) অনুযায়ী দল করা, তাই ৬ থেকে ৭-এ যাওয়া শিক্ষার্থী ৭-এর দলে মিশে যায় না।
+function promoGroups(){const map=new Map();(d.promotion?.proposals||[]).forEach((x,i)=>{const st=d.s.find(s=>String(s.id)===String(x.studentId));if(!st)return;const from=x.fromClass||'';if(!map.has(from))map.set(from,[]);map.get(from).push([x,i,st]);});return [...map].map(([from,items])=>({from,items})).sort((a,b)=>(Number(num(a.from))||99)-(Number(num(b.from))||99));}
+const rollNo=r=>Number(String(r??'').replace(/[০-৯]/g,z=>'০১২৩৪৫৬৭৮৯'.indexOf(z)))||0;
+// নতুন আসা শিক্ষার্থীর রোল কেবল তখনই বদলায়, যখন ওই শ্রেণিতে স্থায়ীভাবে থাকা কারও সাথে মিলে যায়।
+function fixRolls(){const p=d.promotion,prop=new Map(p.proposals.map(x=>[String(x.studentId),x]));
+ const pending=s=>{const x=prop.get(String(s.id));return !!x&&x.status!=='অনুমোদিত'&&!x.hold};
+ const incoming=s=>{const x=prop.get(String(s.id));return !!x&&x.status==='অনুমোদিত'&&x.fromClass!==s.c};
+ for(const c of new Set(d.s.filter(incoming).map(s=>s.c))){const here=d.s.filter(s=>s.c===c&&!pending(s));const taken=new Set(here.filter(s=>!incoming(s)).map(s=>rollNo(s.r)));let max=Math.max(0,...here.map(s=>rollNo(s.r)));
+  for(const s of here.filter(incoming)){if(!rollNo(s.r)||taken.has(rollNo(s.r))){s.r=String(++max);const h=(p.approvalHistory||[]).filter(h=>String(h.studentId)===String(s.id)).pop();if(h)h.newRoll=s.r;}taken.add(rollNo(s.r));}}
+}
+function yearView(){
+ const ys=[...new Set(academicYearIndex)].sort((a,b)=>Number(a)-Number(b));
+ const promo=d.promotion&&Array.isArray(d.promotion.proposals)?d.promotion:null;
+ const clsName=c=>!c?'শ্রেণিহীন':String(c).includes('শ্রেণি')?c:c+' শ্রেণি';
+ const groups=promo?promoGroups():[];
+ const known=[...new Set([...d.s.map(x=>x.c),...groups.map(g=>nextClass(g.from))].filter(Boolean))].sort((a,b)=>(Number(num(a))||99)-(Number(num(b))||99));
+ const cards=groups.map((g,gi)=>{const left=g.items.filter(([x])=>x.status!=='অনুমোদিত'),moved=g.items.length-left.length,target=promo.targets?.[g.from]||nextClass(g.from);
+  const rows=left.map(([x,i,st])=>`<tr><td><input type="checkbox" data-promoselect="${i}" ${x.hold?'':'checked'}></td><td>${escYear(st.r)}</td><td>${escYear(st.n)}</td><td>${escYear(x.status)}</td></tr>`).join('');
+  return `<div style="border:1px solid var(--line);border-radius:8px;padding:.6rem;margin:.6rem 0"><h4 style="margin:.2rem 0">${escYear(clsName(g.from))} — ${g.items.length} জন${moved?` (উত্তীর্ণ ${moved} জন)`:''}</h4>${left.length?`<label>কোন শ্রেণিতে যাবে <select data-promogroup="${gi}">${[...new Set([target,...known])].map(c=>`<option value="${escYear(c)}" ${c===target?'selected':''}>${escYear(c)}</option>`).join('')}</select></label><p><button data-promo-go="${gi}" style="font-weight:700;min-height:44px">⬆️ ${escYear(clsName(g.from))}র সবাইকে উত্তীর্ণ করুন</button></p><details><summary>শিক্ষার্থীর তালিকা (${left.length}) — কাউকে রেখে দিতে চাইলে টিক তুলুন</summary><div class="wrap"><table><tr><th>যাবে</th><th>রোল</th><th>নাম</th><th>ফলাফল/অবস্থা</th></tr>${rows}</table></div></details>`:'<p>✅ এই শ্রেণির সবাই উত্তীর্ণ হয়েছে।</p>'}${moved?`<p><button data-promo-undo="${gi}">↩️ এই শ্রেণির উত্তরণ আন্ডো করুন</button></p>`:''}</div>`}).join('');
+ const promotionHtml=promo?`<section class="doc"><h3>শ্রেণি অনুযায়ী উত্তরণ: ${escYear(promo.fromYear)} → ${escYear(promo.toYear)}</h3><p>যে শ্রেণির বোতাম চাপবেন, শুধু সেই শ্রেণির শিক্ষার্থীরা পরের শ্রেণিতে যাবে। যে কোনো ক্রমে করা যাবে; সব শ্রেণি শেষ করুন।</p>${promo.proposals.some(x=>x.status==='অনুমোদিত')?'<p><button data-promo-undo="all" style="min-height:44px">↩️ সব অনুমোদন আন্ডো করুন</button></p>':''}${cards||'<p>উত্তরণের জন্য কোনো শিক্ষার্থী নেই।</p>'}${promo.approvalHistory?.length?`<details><summary>অনুমোদনের ইতিহাস (${promo.approvalHistory.length})</summary><div class="wrap"><table><tr><th>শিক্ষার্থী</th><th>আগের শ্রেণি</th><th>নতুন শ্রেণি</th><th>আগের রোল</th><th>নতুন রোল</th><th>অনুমোদনের সময়</th></tr>${promo.approvalHistory.map(h=>`<tr><td>${escYear(h.name)}</td><td>${escYear(h.fromClass)}</td><td>${escYear(h.toClass)}</td><td>${escYear(h.oldRoll)}</td><td>${escYear(h.newRoll)}</td><td>${escYear(new Date(h.approvedAt).toLocaleString('bn-BD'))}</td></tr>`).join('')}</table></div></details>`:''}</section>`:`<section class="doc"><h3>শ্রেণি অনুযায়ী উত্তরণ</h3><p>শিক্ষার্থীদের পরের শ্রেণিতে নিতে আগে উপরে <b>নতুন শিক্ষাবর্ষ তৈরি</b> করুন। তারপর এখানে প্রতিটি শ্রেণির জন্য আলাদা বোতাম আসবে।</p></section>`;
+ const activeArchived=isArchived(activeAcademicYear);
+ const yearRows=ys.map(y=>{let z={};try{z=JSON.parse(localStorage.getItem(yearDataKey(y))||'{}')}catch(e){}const meta=yearMeta[y]||{};const status=meta.archived?'আর্কাইভ / লক':(y===activeAcademicYear?'সক্রিয়':'সংরক্ষিত');return `<tr><td>${escYear(y)}</td><td>${(z.s||[]).length}</td><td>${status}</td><td>${meta.archived?escYear(meta.archivedAt?new Date(meta.archivedAt).toLocaleDateString('bn-BD'):'—'):'—'}</td></tr>`}).join('');
+ const historyRows=(yearMeta[activeAcademicYear]?.history||[]).map(h=>`<tr><td>${escYear(h.action)}</td><td>${escYear(h.detail)}</td><td>${escYear(new Date(h.at).toLocaleString('bn-BD'))}</td></tr>`).join('');
+ document.getElementById('view').innerHTML=`<section class="doc"><h3>শিক্ষাবর্ষ ব্যবস্থাপনা — পূর্ণাঙ্গ আর্কাইভ</h3><p><b>সক্রিয় শিক্ষাবর্ষ: ${escYear(activeAcademicYear)}</b> ${activeArchived?'<span class="bad">(আর্কাইভ করা—শুধু পাঠযোগ্য)</span>':'(সম্পাদনাযোগ্য)'}</p><div class="row"><label>শিক্ষাবর্ষ নির্বাচন<br><select id="academic-year-select">${ys.map(y=>`<option value="${escYear(y)}" ${y===activeAcademicYear?'selected':''}>${escYear(y)}${isArchived(y)?' — আর্কাইভ':''}</option>`).join('')}</select></label><label>নতুন শিক্ষাবর্ষ<br><input id="academic-year-new" value="${Math.max(...ys.map(Number))+1}" type="text" inputmode="numeric" maxlength="4" placeholder="যেমন ২০২৭"></label><button data-year-create>নতুন শিক্ষাবর্ষ তৈরি</button></div><p>প্রতিটি শিক্ষাবর্ষের হাজিরা, নম্বর, ফলাফল, ফি, রুটিন ও শিক্ষক বরাদ্দ আলাদাভাবে সংরক্ষিত হবে। আর্কাইভ করা বছর কেবল দেখা ও রিপোর্ট প্রিন্টের জন্য থাকবে।</p><div class="row">${activeArchived?'<button data-year-unarchive>এই শিক্ষাবর্ষ পুনরায় সম্পাদনার জন্য খুলুন</button>':'<button data-year-archive>বর্তমান শিক্ষাবর্ষ আর্কাইভ ও লক করুন</button>'}</div><div class="wrap"><table><tr><th>শিক্ষাবর্ষ</th><th>শিক্ষার্থী</th><th>অবস্থা</th><th>আর্কাইভের তারিখ</th></tr>${yearRows}</table></div></section>${promotionHtml}<section class="doc"><h3>ব্যাকআপ ও পুনরুদ্ধার</h3><p>পূর্ণ ব্যাকআপে সব শিক্ষাবর্ষ, আর্কাইভ অবস্থা, অনুমোদনের ইতিহাস এবং সংযুক্ত শিক্ষার্থী কাগজপত্র থাকবে। রিস্টোরের আগে ফাইল যাচাই হবে; যাচাই ব্যর্থ হলে বর্তমান তথ্য বদলাবে না।</p><button data-year-backup>সব শিক্ষাবর্ষের পূর্ণ ব্যাকআপ ডাউনলোড</button><label>পূর্ণ ব্যাকআপ ফিরিয়ে আনুন <input type="file" id="year-backup-file" style="max-width:100%" accept=".json,application/json"></label><h4>এই শিক্ষাবর্ষের পরিবর্তন ইতিহাস</h4><div class="wrap"><table><tr><th>কার্যক্রম</th><th>বিবরণ</th><th>সময়</th></tr>${historyRows||'<tr><td colspan="3">এখনো কোনো ইতিহাস নেই।</td></tr>'}</table></div></section>`;
+}
+draw=()=>{priorDraw();
+ const launch=document.getElementById('year-management-launch');
+ if(launch){launch.classList.toggle('on',tab===yearTab);launch.setAttribute('aria-pressed',tab===yearTab?'true':'false');}
+ const y=document.getElementById('active-year-label');if(y)y.textContent='শিক্ষাবর্ষ: '+activeAcademicYear.replace(/\d/g,x=>bnDigits[+x]);
+ if(tab===yearTab)yearView();
+};
+// আর্কাইভ করা শিক্ষাবর্ষে ডেটা পরিবর্তনকারী ইন্টারঅ্যাকশন বন্ধ; নেভিগেশন, রিপোর্ট, ব্যাকআপ ও বছর পরিবর্তন চলবে।
+const VIEW_IDS=new Set(['find','cls','cls2','exam','day','month','onesub','pick','kind','yk','who','ttl','xwho','xdcls','q','tsel','cblank','academic-year-select','academic-year-new','year-backup-file']);
+const SAFE_KEYS=new Set(['tab','go','g','dash','full','sec','cancel','eftBack','offexport','yearBackup','yearUnarchive','yearCreate']);
+const lockedNote='এই শিক্ষাবর্ষ আর্কাইভ করা আছে। তথ্য পরিবর্তনের আগে শিক্ষাবর্ষটি পুনরায় খুলুন।';
+document.addEventListener('click',e=>{if(!isArchived(activeAcademicYear))return;const b=e.target.closest('button');if(!b||b.id==='back'||b.closest('dialog,#pdfbox'))return;if(Object.keys(b.dataset).some(k=>SAFE_KEYS.has(k)||/print|pdf/i.test(k)))return;e.preventDefault();e.stopImmediatePropagation();yearMessage(lockedNote);},true);
+const guardField=e=>{if(!isArchived(activeAcademicYear)||VIEW_IDS.has(e.target.id))return;e.stopImmediatePropagation();if(e.type==='change')draw();yearMessage(lockedNote);};
+document.addEventListener('input',guardField,true);
+document.addEventListener('change',guardField,true);
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const q=b.dataset;
+ if('yearArchive'in q){e.preventDefault();e.stopImmediatePropagation();if(isArchived(activeAcademicYear))return yearMessage('এই শিক্ষাবর্ষ আগে থেকেই আর্কাইভ করা।');if(!await askYes(`${activeAcademicYear} শিক্ষাবর্ষ আর্কাইভ ও লক করবেন? এরপর তথ্য সম্পাদনা বন্ধ থাকবে।`))return;persistCurrent();yearMeta[activeAcademicYear]??={history:[]};yearMeta[activeAcademicYear].archived=true;yearMeta[activeAcademicYear].archivedAt=new Date().toISOString();yearMeta[activeAcademicYear].archivedBy='প্রধান শিক্ষক';addYearLog(activeAcademicYear,'আর্কাইভ','শিক্ষাবর্ষ লক করা হয়েছে');draw();yearMessage(`${activeAcademicYear} শিক্ষাবর্ষ আর্কাইভ করা হয়েছে।`);return;}
+ if('yearUnarchive'in q){e.preventDefault();e.stopImmediatePropagation();if(!isArchived(activeAcademicYear))return; if(!await askYes(`${activeAcademicYear} শিক্ষাবর্ষ পুনরায় সম্পাদনার জন্য খুলবেন?`))return;yearMeta[activeAcademicYear].archived=false;yearMeta[activeAcademicYear].reopenedAt=new Date().toISOString();try{d=JSON.parse(localStorage.getItem(yearDataKey(activeAcademicYear)))||d}catch(err){}addYearLog(activeAcademicYear,'পুনরায় খোলা','সম্পাদনার অনুমতি দেওয়া হয়েছে');setYearMeta();draw();yearMessage(`${activeAcademicYear} শিক্ষাবর্ষ পুনরায় খোলা হয়েছে।`);return;}
+ if('yearCreate'in q){e.preventDefault();e.stopImmediatePropagation();const raw=document.getElementById('academic-year-new').value.trim();const year=raw.replace(/[০-৯]/g,x=>'০১২৩৪৫৬৭৮৯'.indexOf(x));if(!/^20\d{2}$/.test(year))return yearMessage('সঠিক চার অঙ্কের শিক্ষাবর্ষ লিখুন।');if(academicYearIndex.includes(year))return yearMessage('এই শিক্ষাবর্ষ আগে থেকেই আছে।');const old=activeAcademicYear;if(!await askYes(`${old} শিক্ষাবর্ষের শিক্ষার্থীদের নিয়ে ${year} শিক্ষাবর্ষ তৈরি করবেন?`))return;persistCurrent();const fresh=newYearData(d,year);localStorage.setItem(yearDataKey(year),JSON.stringify(fresh));academicYearIndex.push(year);yearMeta[year]={archived:false,createdAt:new Date().toISOString(),history:[{action:'তৈরি',detail:`${old} থেকে নতুন শিক্ষাবর্ষ তৈরি`,at:new Date().toISOString()}]};setYearMeta();localStorage.setItem('school-khata-year-index',JSON.stringify(academicYearIndex));activeAcademicYear=year;d=fresh;localStorage.setItem('school-khata-active-year',year);localStorage.setItem(KEY,JSON.stringify(d));tab=yearTab;draw();yearMessage(`${year} শিক্ষাবর্ষ তৈরি হয়েছে। ${old} সালের তথ্য অপরিবর্তিত আছে; ${fresh.promotion?'উত্তরণ অনুমোদনের অপেক্ষায়।':''}`);return;}
+ if('promoGo'in q){e.preventDefault();e.stopImmediatePropagation();const p=d.promotion,g=p&&promoGroups()[Number(q.promoGo)];if(!g)return;const target=document.querySelector(`[data-promogroup="${q.promoGo}"]`)?.value||nextClass(g.from);if(target===g.from)return yearMessage('বর্তমান শ্রেণি থেকে আলাদা একটি শ্রেণি বাছুন।');const left=g.items.filter(([x])=>x.status!=='অনুমোদিত'),batch=left.filter(([x])=>!x.hold),held=left.length-batch.length;if(!batch.length)return yearMessage('অন্তত একজন শিক্ষার্থীর টিক দিন।');const weak=batch.filter(([x])=>x.status.startsWith('অনুত্তীর্ণ')||x.status.startsWith('ফলাফল')).length;if(!await askYes(`${g.from} → ${target}: ${batch.length} জন উত্তীর্ণ হবে।${held?` ${held} জন আগের শ্রেণিতে থাকবে।`:''}${weak?` এর মধ্যে ${weak} জনের ফলাফল অনুত্তীর্ণ বা অসম্পূর্ণ।`:''} নিশ্চিত?`))return;
+  left.filter(([x])=>x.hold).forEach(([x])=>x.status='একই শ্রেণিতে রাখা হয়েছে');
+  batch.forEach(([x,,st])=>{const oldRoll=st.r??'';st.c=target;x.prevStatus=x.status;x.toClass=target;x.status='অনুমোদিত';x.decision='প্রধান শিক্ষকের অনুমোদন';x.approvedAt=new Date().toISOString();(p.approvalHistory??=[]).push({studentId:x.studentId,name:x.name,fromClass:g.from,toClass:target,oldRoll,newRoll:oldRoll,approvedAt:x.approvedAt});});
+  fixRolls();p.approved=p.proposals.every(x=>x.status==='অনুমোদিত'||x.hold);p.lastApprovalAt=new Date().toISOString();addYearLog(activeAcademicYear,'উত্তরণ',`${g.from} → ${target}: ${batch.length} জন`);save();draw();yearMessage(`${g.from} → ${target}: ${batch.length} জন শিক্ষার্থী উত্তীর্ণ হয়েছে।`);return;}
+ if('promoUndo'in q){e.preventDefault();e.stopImmediatePropagation();const p=d.promotion;if(!p)return;const g=q.promoUndo==='all'?null:promoGroups()[Number(q.promoUndo)];const list=g?g.items.map(([x])=>x):p.proposals;const done=list.filter(x=>x.status==='অনুমোদিত');if(!done.length)return yearMessage('আন্ডো করার মতো কোনো অনুমোদন নেই।');if(!await askYes(`${g?g.from+' থেকে যাওয়া':p.fromYear+' → '+p.toYear+' এর'} ${done.length} জনের উত্তরণ আন্ডো করবেন? তারা আগের শ্রেণি ও রোলে ফিরে যাবে।`))return;const ids=new Set(list.map(x=>String(x.studentId)));
+  list.forEach(x=>{const st=d.s.find(s=>String(s.id)===String(x.studentId));if(st&&x.status==='অনুমোদিত'){const first=(p.approvalHistory||[]).find(h=>String(h.studentId)===String(x.studentId));st.c=first?.fromClass??x.fromClass;st.r=first?.oldRoll??x.roll??st.r;}if(x.status==='অনুমোদিত'||x.hold){x.status=x.prevStatus||'উত্তরণ বাকি';delete x.approvedAt;delete x.decision;}x.hold=false;x.toClass=x.fromClass;});
+  p.approvalHistory=(p.approvalHistory||[]).filter(h=>!ids.has(String(h.studentId)));p.approved=false;addYearLog(activeAcademicYear,'উত্তরণ বাতিল',`${done.length} জন আগের শ্রেণিতে ফেরত`);save();draw();yearMessage(`${done.length} জন আগের শ্রেণি ও রোলে ফিরে গেছে। এখন নতুন করে উত্তরণ করতে পারবেন।`);return;}
+ if('yearBackup'in q){e.preventDefault();e.stopImmediatePropagation();try{persistCurrent();const all={format:'school-khata-academic-years',version:2,createdAt:new Date().toISOString(),activeYear:activeAcademicYear,yearIndex:[...academicYearIndex],yearMeta,years:{},documents:{}};academicYearIndex.forEach(y=>{const raw=localStorage.getItem(yearDataKey(y));if(!raw)throw Error(y+' শিক্ষাবর্ষের ডেটা পাওয়া যায়নি');all.years[y]=JSON.parse(raw);});for(const y of academicYearIndex){for(const st of (all.years[y].s||[])){for(const [k] of DOCS){const key=st.id+':'+k;const val=await idb('readonly',o=>o.get(key)).catch(()=>null);if(val)all.documents[key]=val;}}}const blob=new Blob([JSON.stringify(all)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='School-Khata-All-Academic-Years-Backup-'+new Date().toLocaleDateString('en-CA')+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);yearMessage('সব শিক্ষাবর্ষ, আর্কাইভ ইতিহাস ও সংযুক্ত কাগজপত্রসহ পূর্ণ ব্যাকআপ তৈরি হয়েছে।');}catch(err){yearMessage('পূর্ণ ব্যাকআপ তৈরি হয়নি: '+err.message);}return;}
+},true);
+document.addEventListener('change',e=>{
+ if(e.target.id==='academic-year-select'){const y=e.target.value;if(!academicYearIndex.includes(y))return;persistCurrent();const snap=localStorage.getItem(yearDataKey(y));if(!snap)return yearMessage('এই শিক্ষাবর্ষের সংরক্ষিত তথ্য পাওয়া যায়নি।');try{d=JSON.parse(snap);activeAcademicYear=y;localStorage.setItem('school-khata-active-year',y);localStorage.setItem(KEY,snap);tab=yearTab;draw();yearMessage(`${y} শিক্ষাবর্ষ চালু হয়েছে।`);}catch(err){yearMessage('শিক্ষাবর্ষের তথ্য পড়া যায়নি।');}}
+ if(e.target.id==='year-backup-file'&&e.target.files?.[0]){e.target.files[0].text().then(async raw=>{const x=JSON.parse(raw);if(x.format!=='school-khata-academic-years'||![1,2].includes(x.version)||!x.years||typeof x.years!=='object')throw Error('ব্যাকআপ ফরম্যাট সঠিক নয়।');const names=Object.keys(x.years);if(!names.length||names.some(y=>!/^20\d{2}$/.test(y)||!Array.isArray(x.years[y]?.s)||!x.years[y]?.a||!x.years[y]?.m||x.years[y].s.some(st=>st.id===undefined||st.id===null||String(st.id).trim()==='')))throw Error('ব্যাকআপে প্রয়োজনীয় বা বৈধ শিক্ষাবর্ষের তথ্য নেই।');if(!await askYes('রিস্টোর করলে এই ডিভাইসের বর্তমান সব শিক্ষাবর্ষ প্রতিস্থাপিত হবে। আগে আলাদা ব্যাকআপ করেছেন কি? চালিয়ে যাবেন?'))return;await photoStore.put(JSON.stringify(x.years));const writes={};for(const y of names)writes[yearDataKey(y)]=JSON.stringify(x.years[y]);writes['school-khata-year-index']=JSON.stringify(names);writes['school-khata-year-meta-v2']=JSON.stringify(x.yearMeta||{});const target=names.includes(String(x.activeYear))?String(x.activeYear):names[0];writes['school-khata-active-year']=target;writes[KEY]=JSON.stringify(x.years[target]);const previous={};for(const k of Object.keys(writes))previous[k]=localStorage.getItem(k);try{for(const [k,v] of Object.entries(writes))localStorage.setItem(k,v);if(x.documents){await idb('readwrite',o=>{for(const [k,v] of Object.entries(x.documents))if(typeof v==='string'&&k.includes(':'))o.put(v,k);});}academicYearIndex=names;yearMeta=x.yearMeta||{};activeAcademicYear=target;d=x.years[target];draw();yearMessage('পূর্ণ ব্যাকআপ সফলভাবে ফিরিয়ে আনা হয়েছে।');}catch(err){for(const [k,v] of Object.entries(previous)){if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}throw Error('সংরক্ষণ ব্যর্থ; আগের সূচক ও সক্রিয় ডেটা ফিরিয়ে রাখা হয়েছে। '+err.message);}}).catch(err=>yearMessage('ব্যাকআপ ফিরিয়ে আনা যায়নি: '+err.message));}
+ if(e.target.dataset.promoselect!==undefined){const x=d.promotion?.proposals[Number(e.target.dataset.promoselect)];if(x){x.hold=!e.target.checked;save();}}
+ if(e.target.dataset.promogroup!==undefined){const g=promoGroups()[Number(e.target.dataset.promogroup)];if(g){(d.promotion.targets??={})[g.from]=e.target.value;save();}}
+});
+// শিক্ষাবর্ষ মডিউল যোগ হওয়ার পর প্রথমবারও মেনু ও সক্রিয় বছরের লেবেল আপডেট করুন।
+draw();
+})();
+</script>
+<script id="back-navigation">
+// আগের পাতায় ফেরা: অ্যাপের “ফিরে যান” বোতাম ও ফোনের ব্যাক বোতাম একই পথ ধরে।
+(()=>{
+ const stack=[navState.get()];let restoring=false,useHistory=true;
+ const same=(a,b)=>a.tab===b.tab&&a.grid===b.grid;
+ try{history.replaceState(null,'')}catch(e){useHistory=false}
+ const show=()=>{$('back').hidden=stack.length<2};
+ // প্রথম স্পর্শে একটি সুরক্ষা ধাপ রাখা হয় (স্পর্শ ছাড়া রাখা ধাপ Chrome উপেক্ষা করে)।
+ let armed=false;
+ const arm=()=>{if(armed||!useHistory||(navigator.userActivation&&!navigator.userActivation.isActive))return;try{history.pushState({sk:1},'');armed=true}catch(e){useHistory=false}};
+ for(const t of ['pointerup','touchend','click','keydown'])window.addEventListener(t,arm,true);
+ const prev=draw;
+ draw=()=>{prev();const now=navState.get();
+  if(!restoring&&!same(now,stack[stack.length-1])){stack.push(now);if(useHistory)try{history.pushState({sk:1},'')}catch(e){useHistory=false}}
+  show();};
+ const step=()=>{if(stack.length<2)return false;stack.pop();restoring=true;try{navState.set(stack[stack.length-1])}finally{restoring=false}return true};
+ window.navBack=()=>{if(stack.length<2)return false;if(useHistory)history.back();else step();return true};
+ const exitNote=()=>{$('exit-toast')?.remove();const n=document.createElement('div');n.id='exit-toast';n.setAttribute('role','alert');n.textContent='আরেকবার ব্যাক চাপলে অ্যাপ থেকে বের হয়ে যাবেন';n.style.cssText='position:fixed;left:1rem;right:1rem;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:99;background:#111;color:#fff;padding:.8rem 1rem;border-radius:999px;text-align:center;font-weight:600';document.body.append(n);setTimeout(()=>n.remove(),2500)};
+ addEventListener('popstate',e=>{const box=document.querySelector('dialog[open]');
+  // খোলা বাক্স থাকলে ব্যাক বোতাম আগে সেটি বন্ধ করে
+  if(box){const no=box.querySelector('[data-no]');if(no)no.click();else box.remove();try{history.pushState({sk:1},'')}catch(x){}return}
+  if(step())return;
+  if(e.state?.sk){history.back();return}
+  armed=false;exitNote();});
+ show();
+})();
+</script>
+<script>
+// শ্রেণির নাম এক করা, পূর্ণমান, রেকর্ড সিঙ্ক ও প্রধান শিক্ষকের রিভিউ
+const EXAMS=['অর্ধবার্ষিক','নির্বাচনী','বার্ষিক'];
+function examList(){return[...new Set([...EXAMS,d.en,...Object.keys(d.x||{}).filter(k=>Object.keys(d.x[k]||{}).length),...(d.teacherAssignments||[]).map(a=>a.exam)].filter(Boolean))]}
+function examMarks(exam,create=true){if(exam===d.en)return d.m;d.x??={};return d.x[exam]||(create?(d.x[exam]={}):{})}
+function fullOf(exam,c,i){return Number(d.fm?.[exam]?.[canon(c)]?.[i])||Number(d.full?.[num(c)]?.[i])||100}
+function hasMarks(exam,c,i){const m=examMarks(exam,false);return d.s.some(s=>s.c===canon(c)&&m[s.id]?.[i]!==undefined)}
+const scaleClash=a=>hasMarks(a.exam,a.className,Number(a.subjectIndex))&&fullOf(a.exam,a.className,Number(a.subjectIndex))!==Number(a.fullMark);
+function setFull(exam,c,i,v){d.fm??={};((d.fm[exam]??={})[canon(c)]??={})[i]=Number(v)}
+function writeMark(a,sid,mark,roll,fileId){const ex=examMarks(a.exam),i=Number(a.subjectIndex),m=ex[sid]||(ex[sid]={}),old=m[i];m[i]=Number(mark);
+ (d.markImportHistory??=[]).push({at:new Date().toISOString(),teacherIndex:a.teacherIndex,teacherName:a.teacherName,className:canon(a.className),subject:a.subject,exam:a.exam,studentId:sid,roll,oldMark:old??null,newMark:Number(mark),fileId})}
+function resultFor(s,exam){const S=subs(s.c),m=examMarks(exam,false)[s.id]||{};if(!S.some((_,i)=>m[i]!==undefined))return null;const inc=S.some((_,i)=>m[i]===undefined);
+ const p=S.map((_,i)=>point(m[i]*100/fullOf(exam,s.c,i))),g=inc?NaN:p.includes(0)?0:p.reduce((a,b)=>a+b)/p.length;
+ return{total:S.reduce((t,_,i)=>t+(m[i]||0),0),g,inc,fail:p.filter((x,i)=>m[i]!==undefined&&!x).length,m}}
+result=id=>{const s=d.s.find(x=>x.id==id);return s?resultFor(s,d.en):null};
+const clsSort=(a,b)=>(Number(num(a))||99)-(Number(num(b))||99)||a.localeCompare(b,'bn');
+const rollSort=(a,b)=>(Number(enD(a.r))||0)-(Number(enD(b.r))||0);
+function annualView(k){const C=[...new Set(d.s.map(s=>s.c||'').filter(Boolean))].sort(clsSort);if(!C.includes(k))k=C[0];const S=subs(k),list=d.s.filter(s=>s.c===k).sort(rollSort),R=new Map(list.map(s=>[s,resultFor(s,'বার্ষিক')]));
+ const rank=r=>r?1+[...R.values()].filter(o=>o&&o.total>r.total).length:'—';
+ const rows=list.map(s=>{const r=R.get(s);return`<tr>${who(s)}${S.map((_,i)=>`<td>${r?.m[i]??''}</td>`).join('')}<td><b>${r?r.total:''}</b></td><td>${r&&!r.inc?grade(r.g):r?'অসম্পূর্ণ':'—'}</td><td>${r?r.fail:''}</td><td>${rank(r)}</td></tr>`});
+ const book=D.find(x=>x.no==num(k));
+ return`<div class="row"><select id="yk" aria-label="শ্রেণি">${C.map(c=>`<option ${c===k?'selected':''}>${esc(c)}</option>`).join('')}</select></div><h3>বার্ষিক ফলাফল — ${esc(k||'')}</h3><div class="wrap"><table><tr>${['রোল','নাম',...S,'মোট','গ্রেড','অকৃতকার্য','স্থান'].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${rows.join('')}</table></div>${book&&book.rows.length?`<details><summary>পুরোনো খাতার কপি (পরিবর্তন হয় না)</summary><div class="wrap"><table><tr>${['রোল','নাম',...book.sub,'মোট','অকৃতকার্য','স্থান'].map(h=>`<th>${esc(h)}</th>`).join('')}</tr>${book.rows.map(r=>`<tr>${[r[0],r[1],...r[2],r[3],r[4],r[5]].map(v=>`<td>${esc(v??'')}</td>`).join('')}</tr>`).join('')}</table></div></details>`:''}`}
+(()=>{
+const T=TABS.length;TABS.push('রিভিউ');
+const label=s=>`${s.n} (${s.c||''}, রোল ${s.r})`;
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function sync(){
+ if(!d||!Array.isArray(d.s))return;let changed=false;
+ const fixC=(o,k)=>{if(o&&o[k]){const v=canon(o[k]);if(v!==o[k]){o[k]=v;changed=true}}};
+ d.s.forEach(s=>fixC(s,'c'));
+ (d.teacherAssignments||[]).forEach(a=>fixC(a,'className'));(d.markImportHistory||[]).forEach(a=>fixC(a,'className'));
+ (d.promotion?.proposals||[]).forEach(a=>{fixC(a,'fromClass');fixC(a,'toClass')});(d.promotion?.approvalHistory||[]).forEach(a=>{fixC(a,'fromClass');fixC(a,'toClass')});
+ (d.trash||[]).forEach(b=>(b.s||[]).forEach(s=>fixC(s,'c')));
+ for(const o of [d.due,d.rt])for(const k of Object.keys(o||{})){const v=canon(k);if(k&&v!==k){o[v]??=o[k];delete o[k];changed=true}}
+ for(const key of ['disc','sch','lib'])for(const r of (d.mod?.[key]||[])){
+  if(r.sid===undefined){const m=String(r.who||'').match(/^(.*) \((.*), রোল (.*)\)$/);
+   const hit=d.s.filter(s=>m?s.n===m[1]&&s.c===canon(m[2])&&enD(s.r)===enD(m[3]):key==='lib'&&s.n===r.who);
+   if(hit.length===1){r.sid=String(hit[0].id);changed=true}}
+  const s=r.sid&&d.s.find(s=>String(s.id)===r.sid);if(s){const w=key==='lib'?s.n:label(s);if(r.who!==w){r.who=w;changed=true}}}
+ if(d.mod?.tinfo?.length&&!d.mod.tsync){for(const t of d.t||[])if(!d.mod.tinfo.some(x=>x.name===t.n))d.mod.tinfo.push({idx:'',name:t.n,post:t.d||'',mob:t.p||''});d.mod.tsync=true;changed=true}
+ if(changed)save();
+}
+function dups(){const m=new Map();d.s.forEach(s=>{const k=canon(s.c)+'|'+enD(s.r).trim();(m.get(k)||m.set(k,[]).get(k)).push(s)});return[...m.values()].filter(a=>a.length>1)}
+const unlinked=()=>['disc','sch'].flatMap(k=>(d.mod?.[k]||[]).map((r,i)=>({k,i,r})).filter(x=>x.r.sid===undefined&&!x.r.free));
+const over=()=>{const out=[];for(const exam of examList()){const m=examMarks(exam,false);for(const s of d.s)subs(s.c).forEach((sub,i)=>{const v=m[s.id]?.[i];if(v!==undefined&&v>fullOf(exam,s.c,i))out.push({exam,s,i,sub,v})})}return out};
+const count=()=>(d.review||[]).length+dups().length+unlinked().length+over().length;
+const options=(c,sel)=>'<option value="">শিক্ষার্থী বাছুন</option>'+d.s.filter(s=>!c||s.c===c).sort((a,b)=>clsSort(a.c||'',b.c||'')||rollSort(a,b)).map(s=>`<option value="${esc(s.id)}" ${String(s.id)===sel?'selected':''}>${esc(c?s.r+' - '+s.n:label(s))}</option>`).join('');
+const btn=(act,text)=>`<button data-rv="${act}">${text}</button> `;
+const input=(cls,ph,v)=>`<input class="${cls}" placeholder="${ph}" aria-label="${ph}" value="${esc(v??'')}" size="10">`;
+function item(x){
+ if(x.type==='scale')return`<div class="doc" data-id="${x.id}"><b>${esc(canon(x.a.className))} · ${esc(x.a.subject)} · ${esc(x.a.exam)}</b><p class="bad">আগের নম্বর ${x.oldFull} পূর্ণমানে, নতুন ফাইল ${esc(x.a.fullMark)} পূর্ণমানে।</p><p>শিক্ষক: ${esc(x.a.teacherName)}</p>${btn('convert','আগের নম্বর অনুপাতে বদলে গ্রহণ')}${btn('asis',`আগের নম্বর আসলে ${esc(x.a.fullMark)}-এর মধ্যেই`)}${btn('drop','ফাইল বাতিল')}</div>`;
+ if(x.type==='file')return`<div class="doc" data-id="${x.id}"><b>পুরো ফাইল</b><p class="bad">${esc(x.reason)}</p><p>${esc(x.pack.teacherName)} · ${esc(canon(x.pack.className))} · ${esc(subs(canon(x.pack.className))[x.pack.subjectIndex])} · ${esc(x.pack.exam)} · পূর্ণমান ${esc(x.pack.fullMark)} · ${x.pack.marks.length} জনের নম্বর</p>${btn('file','যাচাই করে গ্রহণ')}${btn('drop','বাতিল')}</div>`;
+ const cur=examMarks(x.exam,false)[x.studentId]?.[x.subjectIndex];
+ const head=`<b>${esc(x.className)} · ${esc(x.subject)} · ${esc(x.exam)}</b><p>শিক্ষক: ${esc(x.teacherName)}<br>রোল ${esc(x.roll)} ${esc(x.name)}<br><span class="bad">${esc(x.reason)}</span></p>`;
+ if(x.type==='conflict')return`<div class="doc" data-id="${x.id}">${head}<p>বর্তমান নম্বর: <b>${esc(cur??'—')}</b> · শিক্ষকের পাঠানো: <b>${esc(x.newMark)}</b></p>${btn('new','নতুন নম্বর নিন')}${btn('drop','আগেরটি রাখুন')}<div class="row">${input('rmark','অন্য নম্বর')}${btn('custom','এই নম্বর দিন')}</div></div>`;
+ return`<div class="doc" data-id="${x.id}">${head}<div class="row">${input('rmark','নম্বর',x.newMark)} <span>/ ${x.fullMark}</span></div><div class="row"><select class="rst" aria-label="শিক্ষার্থী">${options(x.className,x.studentId)}</select>${btn('assign','এই শিক্ষার্থীকে দিন')}</div><div class="row">${input('rroll','নতুন রোল',x.type==='nomatch'?x.roll:'')}${input('rname','নাম',x.name)}${btn('add','নতুন শিক্ষার্থী করুন')}</div>${btn('drop','বাতিল')}</div>`;
+}
+function view(){
+ const R=d.review||[],D2=dups(),U=unlinked();
+ return`<h2>প্রধান শিক্ষকের রিভিউ</h2><p>মোট বাকি: ${count()}</p>${R.map(item).join('')}
+ ${D2.map(g=>`<div class="doc"><b class="bad">একই রোল একাধিক: ${esc(g[0].c)}, রোল ${esc(g[0].r)}</b>${g.map(s=>`<div data-sid="${esc(s.id)}"><p>${esc(s.n)}</p><div class="row">${input('rroll','নতুন রোল')}${btn('roll','রোল বদলান')}${btn('merge','এটি রেখে বাকিগুলো একত্র করুন')}</div></div>`).join('')}</div>`).join('')}
+ ${U.map(x=>`<div class="doc" data-rec="${x.k}:${x.i}"><b class="bad">${x.k==='disc'?'শৃঙ্খলা':'বৃত্তি'}: শিক্ষার্থী মিলছে না</b><p>${esc(x.r.who)} ${esc(x.r.what||x.r.type||'')}</p><div class="row"><select class="rst" aria-label="শিক্ষার্থী">${options('','')}</select>${btn('link','যুক্ত করুন')}${btn('free','যেমন আছে রাখুন')}</div></div>`).join('')}
+ ${over().map(o=>`<div class="doc" data-over="${esc(o.exam)}|${o.i}|${esc(o.s.id)}"><b class="bad">পূর্ণমানের বেশি নম্বর</b><p>${esc(label(o.s))} · ${esc(o.sub)} · ${esc(o.exam)}: ${o.v} / ${fullOf(o.exam,o.s.c,o.i)}</p><div class="row">${input('rmark','সঠিক নম্বর')}${btn('over','ঠিক করুন')}</div></div>`).join('')}
+ ${count()?'':'<p>রিভিউ করার মতো কিছু নেই।</p>'}
+ <h3>নেওয়া সিদ্ধান্ত</h3><ul>${(d.reviewLog||[]).slice(-30).reverse().map(h=>`<li>${esc(new Date(h.at).toLocaleString('bn-BD'))} — ${esc(h.text)}</li>`).join('')||'<li>এখনো নেই।</li>'}</ul>`;
+}
+const log=t=>(d.reviewLog??=[]).push({at:new Date().toISOString(),text:t});
+function merge(keepS,others){
+ const to=String(keepS.id);
+ for(const o of others){const from=String(o.id);
+  for(const map of [...new Set([d.m,...Object.values(d.x||{})])])if(map[from]){map[to]={...map[from],...map[to]};delete map[from]}
+  if(d.f[from]){d.f[to]={...d.f[from],...d.f[to]};delete d.f[from]}
+  Object.values(d.a||{}).forEach(day=>{if(from in day){day[to]=day[to]||day[from];delete day[from]}});
+  for(const k of ['disc','sch','lib'])(d.mod?.[k]||[]).forEach(r=>{if(r.sid===from)r.sid=to});
+  (d.review||[]).forEach(r=>{if(r.studentId===from)r.studentId=to});
+  for(const [k,v] of Object.entries(o))if(keepS[k]===undefined||keepS[k]==='')keepS[k]=v;
+  for(const [k] of DOCS)idb('readonly',q=>q.get(from+':'+k)).then(u=>u&&idb('readonly',q=>q.get(to+':'+k)).then(h=>h||idb('readwrite',q=>q.put(u,to+':'+k)))).catch(()=>{});
+ }
+ d.s=d.s.filter(s=>!others.includes(s));
+}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-rv]');if(!b||yearLocked())return;
+ const act=b.dataset.rv,box=b.closest('.doc'),val=c=>box.querySelector('.'+c)?.value.trim()??'',done=(t,x)=>{if(x)d.review=d.review.filter(r=>r!==x);log(t);save();draw();say(t)};
+ if(act==='roll'||act==='merge'){const row=b.closest('[data-sid]'),s=d.s.find(s=>String(s.id)===row.dataset.sid);if(!s)return;
+  if(act==='roll'){const r=row.querySelector('.rroll').value.trim();if(!r||d.s.some(o=>o!==s&&o.c===s.c&&enD(o.r)===enD(r)))return say('খালি নেই এমন রোল বা ফাঁকা ঘর দেওয়া যাবে না।');s.r=r;return done(`${s.n}: নতুন রোল ${r}`)}
+  const others=dups().find(g=>g.includes(s))?.filter(o=>o!==s);if(!others)return;
+  if(!await askYes(`${others.map(o=>o.n).join(', ')} → ${s.n}-এর সঙ্গে একত্র করবেন? একই ব্যক্তি হলেই কেবল করুন। একই ঘরে দুই তথ্য থাকলে ${s.n}-এরটি থাকবে। আগে ব্যাকআপ রাখুন।`))return;
+  merge(s,others);return done(`একত্র করা হয়েছে: ${s.n}`)}
+ if(act==='link'||act==='free'){const[k,i]=box.dataset.rec.split(':'),r=d.mod[k][+i];if(act==='free'){r.free=true;return done('রেকর্ডটি যেমন আছে রাখা হলো')}
+  if(!val('rst'))return say('শিক্ষার্থী বাছুন।');r.sid=val('rst');return done('রেকর্ড শিক্ষার্থীর সঙ্গে যুক্ত হলো')}
+ if(act==='over'){const[exam,i,sid]=box.dataset.over.split('|'),st=d.s.find(s=>String(s.id)===sid),v=Number(enD(val('rmark'))),max=fullOf(exam,st.c,+i);if(val('rmark')===''||!(v>=0&&v<=max))return say(`নম্বর ০ থেকে ${max} এর মধ্যে দিন।`);examMarks(exam)[sid][i]=v;return done(`${st.n}: ${exam} নম্বর ${v}`)}
+ const x=(d.review||[]).find(r=>r.id===box.dataset.id);if(!x)return;
+ if(act==='convert'||act==='asis'){const a=x.a,c=canon(a.className),i=Number(a.subjectIndex),full=Number(a.fullMark),m=examMarks(a.exam),mine=d.s.filter(s=>s.c===c&&m[s.id]?.[i]!==undefined),from=fullOf(a.exam,c,i);
+  if(act==='asis'&&mine.some(s=>m[s.id][i]>full))return say(`কিছু নম্বর ${full}-এর বেশি, তাই যেমন আছে রাখা যাবে না।`);
+  if(!await askYes(act==='convert'?`${mine.length} জনের আগের নম্বর ${from} থেকে ${full} পূর্ণমানে বদলাবে। নিশ্চিত?`:`${mine.length} জনের আগের নম্বর অপরিবর্তিত থাকবে, পূর্ণমান ${full} হবে। নিশ্চিত?`))return;
+  if(act==='convert')mine.forEach(s=>m[s.id][i]=Math.round(m[s.id][i]*full/from*100)/100);
+  setFull(a.exam,c,i,full);d.review=d.review.filter(r=>r!==x);applyTeacherPack(x.pack,a);log(`পূর্ণমান ${from} → ${full}: ${c} ${a.subject}`);save();draw();return}
+ if(act==='drop'&&x.type==='scale'){if(!await askYes('ফাইলটি বাতিল করবেন?'))return;return done(`ফাইল বাতিল: ${x.a.teacherName}`,x)}
+ if(act==='drop'){if(x.type==='file'&&!await askYes('ফাইলটি বাতিল করবেন?'))return;return done(`বাতিল/আগেরটি রাখা: ${x.type==='file'?x.pack.teacherName:x.className+' রোল '+x.roll}`,x)}
+ if(act==='file'){const p=x.pack;if(!await askYes('শিক্ষক, শ্রেণি, বিষয়, পরীক্ষা ও পূর্ণমান ঠিক আছে তো?'))return;const a={...p,className:canon(p.className),subject:subs(canon(p.className))[p.subjectIndex]};
+  d.review=d.review.filter(r=>r!==x);if(!applyTeacherPack(p,a)){save();draw();return}log(`ফাইল গ্রহণ: ${p.teacherName}`);save();draw();return}
+ const raw=act==='new'?String(x.newMark):val('rmark'),mark=Number(enD(raw));
+ if(raw===''||!Number.isFinite(mark)||mark<0||mark>x.fullMark)return say(`নম্বর ০ থেকে ${x.fullMark} এর মধ্যে দিন।`);
+ let st;
+ if(act==='add'){const r=val('rroll'),n=val('rname');if(!r||!n)return say('রোল ও নাম দিন।');if(d.s.some(s=>s.c===x.className&&enD(s.r)===enD(r)))return say('এই রোল আগে থেকেই আছে।');st={id:newId('T'),c:x.className,r,n,source:'teacher-result-review'};d.s.push(st)}
+ else{const id=act==='assign'?val('rst'):x.studentId;st=d.s.find(s=>String(s.id)===id);if(!st)return say('শিক্ষার্থী বাছুন।');
+  const old=examMarks(x.exam,false)[id]?.[x.subjectIndex];if(act==='assign'&&old!==undefined&&Number(old)!==mark&&!await askYes(`${st.n}-এর আগের নম্বর ${old}। বদলে ${mark} দেবেন?`))return}
+ writeMark(x,String(st.id),mark,st.r,x.fileId);done(`${x.className} ${x.subject}: ${st.n} — ${mark}`,x);
+});
+const prev=draw;
+draw=()=>{sync();(d.teacherAssignments||[]).forEach(a=>{if(d.fm?.[a.exam]?.[a.className]?.[a.subjectIndex]===undefined&&!hasMarks(a.exam,a.className,a.subjectIndex))setFull(a.exam,a.className,a.subjectIndex,a.fullMark)});
+ prev();const n=count(),v=$('view');
+ $('nav').insertAdjacentHTML('beforeend',`<button data-tab="${T}" class="${tab===T?'on':''}">⚠️ রিভিউ</button>`);
+ if(tab===T){v.innerHTML=view();const c=$('cls'),w=c.closest('label')||c;w.hidden=true;w.style.display='none'}
+ else if(n&&(tab===13||$('marks-in')))v.insertAdjacentHTML('afterbegin',`<button class="mcard" data-go="রিভিউ">⚠️ রিভিউ বাকি: ${n}<small>চাপ দিয়ে সিদ্ধান্ত দিন</small></button>`);
+};
+// শ্রেণির তালিকা ৬ → ১০ ক্রমে
+const prev2=draw;draw=()=>{prev2();for(const c of [$('cls'),$('cls2')]){if(!c)continue;const v=c.value;[...c.options].filter(o=>o.value).sort((a,b)=>clsSort(a.value,b.value)).forEach(o=>c.append(o));c.value=v}};
+draw();
+})();
+</script>
+<style>input,select,textarea,label{max-width:100%}.row>*{min-width:0;max-width:100%}label>input,label>select{display:inline-block;max-width:100%}@media(max-width:600px){input[type=file]{width:100%}}</style>
+<script>
+// শিরোনামে নাম একবারই; নাম বদলানো যায় “প্রতিষ্ঠান” পাতায়।
+const headName=()=>{document.body.classList.toggle('on-dash',tab===13&&!$('view').hidden);const h=document.querySelector('h1');if(h&&d.inst&&h.textContent!==d.inst)h.textContent=d.inst};
+const extras=()=>headName();
+new MutationObserver(extras).observe($('view'),{childList:true});extras();
+document.addEventListener('change',e=>{if(!e.target.matches('[data-instname]'))return;const name=e.target.value.trim();if(!name)return;d.inst=name;$('inst').value=name;save();headName()});
+addEventListener('beforeprint',()=>document.querySelectorAll('#view details.instinfo').forEach(x=>x.open=true));
+photoStore.start();
+// যেসব পাতায় নিজস্ব জমার বোতাম নেই, সেখানে লেখার অংশের নিচে ভাসমান সেভ বোতাম।
+const savePages=()=>[1,2,5,12,14,TABS.indexOf('শিক্ষক হাজিরা')];
+const placeSave=()=>{const v=$('view'),old=v.querySelector('.savebar');
+ if(!savePages().includes(tab)||!v.querySelector('input:not([type=search]),textarea')){old?.remove();return}
+ if(old)return;const bar=document.createElement('div');bar.className='savebar';bar.innerHTML='<button type="button" data-save>💾 সেভ করুন</button>';
+ v.insertBefore(bar,v.querySelector(':scope>#print-actions'))};
+new MutationObserver(placeSave).observe($('view'),{childList:true,subtree:true});placeSave();
+document.addEventListener('click',e=>{if(!e.target.closest('[data-save]'))return;document.activeElement?.blur?.();setTimeout(()=>{if(save())savedToast('✅ তথ্য সংরক্ষিত হয়েছে')},50)});
+// পাতার নিজস্ব যোগ/সংরক্ষণ/ভর্তি বোতামে সত্যিই সেভ হলে বার্তা।
+addEventListener('click',e=>{const b=e.target.closest?.('#view button');if(!b||!/যোগ করুন|সংরক্ষণ করুন|ভর্তি করুন/.test(b.textContent)||b.matches('[data-save],[data-export-pdf]'))return;
+ const before=window.saveCount||0;let tries=0;const check=()=>{if((window.saveCount||0)>before)savedToast('✅ তথ্য সংরক্ষিত হয়েছে');else if(++tries<10)setTimeout(check,200)};setTimeout(check,100)},true);
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body></html>

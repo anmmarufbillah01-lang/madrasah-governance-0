@@ -1,0 +1,63 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d4e89"><link rel="manifest" href="teacher.webmanifest"><link rel="icon" href="teacher-icon.svg" type="image/svg+xml"><title>মাদ্রাসা শিক্ষক নম্বর অ্যাপ</title><style>
+:root{font-family:system-ui,'Noto Sans Bengali',sans-serif;color:#17352d;background:#f2f7f4}*{box-sizing:border-box}body{margin:0;padding:14px}main{max-width:760px;margin:auto}h1{color:#08664e;border-bottom:3px double #08664e}section,.card{background:white;border:1px solid #c4d9cf;border-radius:12px;padding:13px;margin:12px 0}input,button,select{font:inherit;padding:9px;border:1px solid #b7cfc4;border-radius:7px;background:white;color:#17352d}button{background:#08664e;color:white;cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}.wrap{overflow:auto}table{border-collapse:collapse;width:100%;background:white}td,th{border:1px solid #c4d9cf;padding:7px;text-align:left}td input{width:90px}.muted{color:#536d63;font-size:.9rem}.bad{color:#a21d1d}.ok{color:#08664e}.hide{display:none}label{display:block;margin:8px 0}#status{padding:9px;background:#e8f4ee;border-radius:8px}footer{font-size:.85rem;color:#536d63}
+</style></head><body><main><h1>মাদ্রাসা শিক্ষক নম্বর অ্যাপ</h1><p id="status">শুধু অফলাইনে নম্বর এন্ট্রি ও ফাইল তৈরি। কোনো তথ্য ইন্টারনেটে পাঠানো হয় না।</p>
+<section id="load"><h3>প্রধান শিক্ষকের দেওয়া দায়িত্ব ফাইল খুলুন</h3><p>প্রধান শিক্ষকের কাছ থেকে পাওয়া JSON তালিকা ফাইলটি নির্বাচন করুন।</p><input type="file" id="rosterFile" accept=".json,application/json"></section>
+<section id="work" class="hide"><h2 id="inst"></h2><p id="assignment"></p><div class="row"><label>শিক্ষকের নাম<input id="teacherName" readonly></label><label>ইনডেক্স নম্বর (Teacher ID)<input id="teacherIndex" type="text" inputmode="text" autocomplete="off" autocapitalize="off" spellcheck="false"></label></div><p class="muted">ইনডেক্স নম্বরটি দায়িত্ব ফাইলের সঙ্গে মিলিয়ে দেখা হবে। এটি নিজে কোনো পাসওয়ার্ড বা শক্তিশালী পরিচয় যাচাই নয়।</p><div class="row"><button id="saveDraft">মোবাইলে খসড়া সংরক্ষণ</button><button id="draftExport">খসড়া ফাইল ব্যাকআপ</button><button id="draftImportBtn" type="button">খসড়া ব্যাকআপ ফিরিয়ে আনুন</button><input id="draftImportFile" type="file" accept=".json,application/json" class="hide"><button id="export">নম্বর পাঠানোর ফাইল তৈরি</button></div><div id="table"></div><section><h3>তালিকায় নেই এমন শিক্ষার্থী যোগ করুন</h3><p class="muted">নতুন শিক্ষার্থীর রোল, নাম ও নম্বর দিন। প্রধান শিক্ষক যাচাই করে মূল তালিকায় যুক্ত করবেন।</p><div class="row"><input id="newRoll" placeholder="নতুন শিক্ষার্থীর রোল"><input id="newName" placeholder="ছাত্র/ছাত্রীর নাম"><input id="newMark" type="number" min="0" step="0.5" placeholder="প্রাপ্ত নম্বর"></div><button id="addNewStudent">নতুন শিক্ষার্থী যোগ করুন</button><div id="newStudentsList"></div></section></section>
+<section><h3>আগে তৈরি করা খসড়া</h3><button id="restoreDraft">এই দায়িত্বের খসড়া ফিরিয়ে আনুন</button><p class="muted">এই একই মোবাইল ও ব্রাউজারে সংরক্ষিত খসড়া। ব্রাউজারের ডেটা মুছে গেলে হারাতে পারে।</p></section>
+<footer>ফাইলটি প্রধান শিক্ষককে WhatsApp-এ Document হিসেবে, Bluetooth, Nearby Share বা USB দিয়ে পাঠান। WhatsApp-এ পাঠাতে ইন্টারনেট লাগতে পারে। নম্বর দেওয়ার সময় ইন্টারনেট লাগে না।</footer></main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const bn=s=>String(s??'').replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>bn(String(s??'').trim()).normalize('NFC');
+let roster=null,newStudents=[];
+const status=t=>{$('status').textContent=t;};
+const assignment=()=>roster?.assignment;
+const key=()=>roster?'teacher-marks-draft:'+assignment().assignmentId:null;
+const readMarks=()=>{
+ if(!roster)throw Error('আগে প্রধান শিক্ষকের দায়িত্ব ফাইল খুলুন।');
+ if(norm($('teacherIndex').value)!==norm(assignment().teacherIndex))throw Error('ইনডেক্স নম্বর দায়িত্ব ফাইলের সঙ্গে মিলছে না।');
+ const out=[],seen=new Set();
+ document.querySelectorAll('[data-id]').forEach(el=>{
+  if(el.value.trim()==='')return;
+  const n=Number(bn(el.value));
+  if(!Number.isFinite(n)||n<0||n>Number(assignment().fullMark))throw Error('রোল '+el.dataset.roll+' এর নম্বর ০ থেকে '+assignment().fullMark+' এর মধ্যে দিন।');
+  if(seen.has(el.dataset.id))throw Error('একই শিক্ষার্থীর নম্বর একাধিকবার পাওয়া গেছে।');seen.add(el.dataset.id);
+  out.push({studentId:el.dataset.id,roll:el.dataset.roll,mark:n});
+ });
+ return out;
+};
+const validateDraft=d=>{
+ if(!d||typeof d!=='object'||!Array.isArray(d.marks)||!Array.isArray(d.newStudents))throw Error('খসড়ার গঠন সঠিক নয়।');
+ if(norm(d.index)!==norm(assignment().teacherIndex))throw Error('খসড়ার ইনডেক্স নম্বর এই দায়িত্বের সঙ্গে মেলেনি।');
+ const ids=new Set(roster.students.map(x=>String(x.studentId))),seen=new Set();
+ const marks=d.marks.map(m=>{const id=String(m.studentId);if(!ids.has(id)||seen.has(id))throw Error('খসড়ায় অচেনা বা পুনরাবৃত্ত শিক্ষার্থী পাওয়া গেছে।');seen.add(id);const n=Number(m.mark);if(!Number.isFinite(n)||n<0||n>Number(assignment().fullMark))throw Error('খসড়ায় অবৈধ নম্বর আছে।');return {studentId:id,roll:String(m.roll),mark:n};});
+ const rolls=new Set(roster.students.map(x=>norm(x.roll)));
+ const extras=d.newStudents.map(x=>{const roll=norm(x.roll),name=String(x.name??'').trim(),mark=Number(x.mark);if(!roll||!name||!Number.isFinite(mark)||mark<0||mark>Number(assignment().fullMark)||rolls.has(roll))throw Error('খসড়ায় নতুন শিক্ষার্থীর তথ্য অসম্পূর্ণ/পুনরাবৃত্ত।');rolls.add(roll);return {roll:String(x.roll),name,mark};});
+ return {index:String(d.index),marks,newStudents:extras,savedAt:d.savedAt||new Date().toISOString()};
+};
+function renderNew(){ $('newStudentsList').innerHTML=newStudents.length?'<div class="wrap"><table><tr><th>রোল</th><th>নাম</th><th>নম্বর</th><th>কাজ</th></tr>'+newStudents.map((x,i)=>`<tr><td>${esc(x.roll)}</td><td>${esc(x.name)}</td><td>${x.mark}</td><td><button type="button" data-remove-new="${i}">বাদ</button></td></tr>`).join('')+'</table></div>':'<p class="muted">এখনো নতুন শিক্ষার্থী যোগ করা হয়নি।</p>'; }
+function applyDraft(raw){const d=validateDraft(raw);$('teacherIndex').value=d.index;document.querySelectorAll('[data-id]').forEach(el=>{const m=d.marks.find(x=>x.studentId===el.dataset.id);el.value=m?m.mark:'';});newStudents=d.newStudents;renderNew();return d;}
+function download(obj,name){const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+$('rosterFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{
+ const p=JSON.parse(await file.text());
+ if(p.format!=='madrasa-teacher-roster'||p.version!==1||!p.assignment||!Array.isArray(p.students))throw Error('এটি সঠিক শিক্ষক দায়িত্ব ফাইল নয়।');
+ const a=p.assignment;if(!a.assignmentId||!a.teacherIndex||!a.teacherName||!a.className||!a.subject||!a.exam||!Number.isFinite(Number(a.fullMark))||Number(a.fullMark)<=0)throw Error('দায়িত্ব ফাইলে প্রয়োজনীয় তথ্য নেই।');
+ const ids=new Set();p.students.forEach(st=>{if(!st.studentId||st.roll===undefined||!st.name||ids.has(String(st.studentId)))throw Error('শিক্ষার্থী তালিকায় অসম্পূর্ণ/পুনরাবৃত্ত তথ্য আছে।');ids.add(String(st.studentId));});
+ roster=p;newStudents=[];$('inst').textContent=p.institution||'মাদ্রাসা';$('assignment').textContent=`শিক্ষক: ${a.teacherName} · ইনডেক্স: ${a.teacherIndex} · ${a.className} · ${a.subject} · ${a.exam} · পূর্ণমান ${a.fullMark}`;$('teacherIndex').value='';$('teacherName').value=a.teacherName;
+ $('table').innerHTML=`<div class="wrap"><table><tr><th>রোল</th><th>শিক্ষার্থীর নাম</th><th>প্রাপ্ত নম্বর</th></tr>${p.students.map(st=>`<tr><td>${esc(st.roll)}</td><td>${esc(st.name)}</td><td><input type="number" min="0" max="${Number(a.fullMark)}" step="0.5" inputmode="decimal" data-id="${esc(st.studentId)}" data-roll="${esc(st.roll)}" placeholder="০–${Number(a.fullMark)}"></td></tr>`).join('')}</table></div>`;
+ $('work').classList.remove('hide');renderNew();status('দায়িত্ব ফাইল সফলভাবে খোলা হয়েছে।');
+ }catch(err){roster=null;$('work').classList.add('hide');status('ফাইল খোলা যায়নি: '+err.message);}finally{e.target.value='';}});
+$('addNewStudent').onclick=()=>{try{if(!roster)throw Error('আগে দায়িত্ব ফাইল খুলুন।');const roll=$('newRoll').value.trim(),name=$('newName').value.trim(),raw=$('newMark').value.trim(),mark=Number(bn(raw));if(!roll||!name||raw===''||!Number.isFinite(mark)||mark<0||mark>Number(assignment().fullMark))throw Error('রোল, নাম ও পূর্ণমানের মধ্যে সঠিক নম্বর দিন।');const r=norm(roll);if(roster.students.some(x=>norm(x.roll)===r)||newStudents.some(x=>norm(x.roll)===r))throw Error('এই রোলটি আগে থেকেই তালিকায় আছে।');newStudents.push({roll,name,mark});$('newRoll').value=$('newName').value=$('newMark').value='';renderNew();status('নতুন শিক্ষার্থী যোগ হয়েছে।');}catch(e){status(e.message);}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-remove-new]');if(b){newStudents.splice(Number(b.dataset.removeNew),1);renderNew();}});
+$('saveDraft').onclick=()=>{try{const marks=readMarks();if(!marks.length&&!newStudents.length)throw Error('খসড়া সংরক্ষণের আগে অন্তত একজনের নম্বর দিন অথবা নতুন শিক্ষার্থী যোগ করুন।');const d={index:$('teacherIndex').value,marks,newStudents,savedAt:new Date().toISOString()};localStorage.setItem(key(),JSON.stringify(d));status(marks.length+' জনের নম্বর ও '+newStudents.length+' জন নতুন শিক্ষার্থীর তথ্য খসড়া হিসেবে সংরক্ষিত হয়েছে।');}catch(e){status(e.message);}};
+$('restoreDraft').onclick=()=>{try{if(!roster)throw Error('আগে দায়িত্ব ফাইল খুলুন।');const raw=JSON.parse(localStorage.getItem(key())||'null');if(!raw)throw Error('এই দায়িত্বের কোনো খসড়া পাওয়া যায়নি।');applyDraft(raw);status('খসড়া ফিরিয়ে আনা হয়েছে; নম্বরগুলো যাচাই করে নিন।');}catch(e){status(e.message);}};
+$('draftExport').onclick=()=>{try{if(!roster)throw Error('আগে দায়িত্ব ফাইল খুলুন।');const raw=JSON.parse(localStorage.getItem(key())||'null');if(!raw)throw Error('আগে মোবাইলে খসড়া সংরক্ষণ করুন।');const d=validateDraft(raw);download({format:'madrasa-teacher-draft',version:1,assignmentId:assignment().assignmentId,teacherIndex:assignment().teacherIndex,draft:d},'শিক্ষক-নম্বর-খসড়া-ব্যাকআপ.json');status('খসড়ার ব্যাকআপ ফাইল তৈরি হয়েছে।');}catch(e){status(e.message);}};
+$('draftImportBtn').onclick=()=>{if(!roster){status('আগে দায়িত্ব ফাইল খুলুন।');return;}$('draftImportFile').click();};
+$('draftImportFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{const p=JSON.parse(await f.text());if(p.format!=='madrasa-teacher-draft'||p.version!==1||p.assignmentId!==assignment().assignmentId||String(p.teacherIndex)!==String(assignment().teacherIndex))throw Error('এই ব্যাকআপ ফাইলটি বর্তমান দায়িত্বের নয়।');const d=applyDraft(p.draft);localStorage.setItem(key(),JSON.stringify(d));status('ব্যাকআপ খসড়া যাচাই করে ফিরিয়ে আনা ও মোবাইলে সংরক্ষণ করা হয়েছে।');}catch(err){status('ব্যাকআপ ফিরিয়ে আনা যায়নি: '+err.message);}finally{e.target.value='';}});
+$('export').onclick=()=>{try{const marks=readMarks();if(!marks.length&&!newStudents.length)throw Error('পাঠানোর আগে নম্বর দিন অথবা নতুন শিক্ষার্থী যোগ করুন।');const a=assignment(),p={format:'madrasa-teacher-marks',version:1,fileId:'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),assignmentId:a.assignmentId,teacherIndex:a.teacherIndex,teacherName:a.teacherName,className:a.className,subject:a.subject,subjectIndex:a.subjectIndex,exam:a.exam,fullMark:Number(a.fullMark),marks,newStudents,createdAt:new Date().toISOString()};download(p,`নম্বর-${a.teacherName}-ইনডেক্স-${a.teacherIndex}-${a.className}-${a.subject}-${a.exam}.json`);status(marks.length+' জনের নম্বর ও '+newStudents.length+' জন নতুন শিক্ষার্থীর তথ্যসহ ফাইল তৈরি হয়েছে।');}catch(e){status(e.message);}};
+})();
+</script><script>if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
+</body></html>
