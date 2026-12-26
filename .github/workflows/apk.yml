@@ -1,0 +1,18 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash build-apk.sh
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      - run: gh release create "v35-$GITHUB_RUN_NUMBER" dist/*.apk --title "Madrasah Governance 35.$GITHUB_RUN_NUMBER" --notes "APK" --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
